@@ -6,9 +6,12 @@ struct Score: Equatable {
     private(set) var human = 0
     private(set) var pulse = 0
 
+    static let target = 5
+    var isTiebreak: Bool { human == Self.target && pulse == Self.target }
+
     var winner: Side? {
-        guard max(human, pulse) == 11 ||
-              (max(human, pulse) >= 7 && abs(human - pulse) >= 2) else { return nil }
+        guard max(human, pulse) == Self.target + 1 ||
+              (max(human, pulse) >= Self.target && abs(human - pulse) >= 2) else { return nil }
         return human > pulse ? .human : .pulse
     }
 

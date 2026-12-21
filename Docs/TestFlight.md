@@ -20,4 +20,4 @@ Use only an existing Apple Developer membership and the dedicated public Anomaly
 
 ## iPhone review gate
 
-After deployment, stop development. On the developer’s iPhone, check offline cold launch in airplane mode, portrait safe areas, short thumb drags, rail reversals, corner saves, speed ceiling, PULSE difficulty, deuce and 10–10, pause during a call, restart, retry, mute switch, haptics, reduced motion, legibility and frame pacing. Record phone model, OS, build, observed problems and approval. Wait for explicit developer approval before any further development.
+After deployment, stop development. On the developer’s iPhone, check offline cold launch in airplane mode, portrait safe areas, short thumb drags, rail reversals, corner saves, speed ceiling, PULSE difficulty, 5–4, 6–4 and sudden death at 5–5, pause during a call, restart, retry, mute switch, haptics, reduced motion, legibility and frame pacing. Record phone model, OS, build, observed problems and approval. Wait for explicit developer approval before any further development.

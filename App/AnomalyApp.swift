@@ -27,6 +27,7 @@ final class Session: ObservableObject {
 }
 
 struct MatchView: View {
+    @State private var settingsOpen = false
     @StateObject private var session = Session()
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduced
@@ -47,10 +48,12 @@ struct MatchView: View {
                 Text("/").font(.title3).foregroundStyle(.tertiary)
                 score("PULSE", status.score.pulse)
                 Spacer(minLength: 0)
-                Button { arena.pauseGame() } label: {
-                    Image(systemName: "pause.fill").font(.headline)
+                Button {
+                    if canPause { arena.pauseGame() } else { settingsOpen = true }
+                } label: {
+                    Image(systemName: canPause ? "pause.fill" : "gearshape.fill").font(.headline)
                         .frame(width: 44, height: 44).background(.white.opacity(0.1), in: Circle())
-                }.accessibilityLabel("Pause match").disabled(!canPause).opacity(canPause ? 1 : 0.3)
+                }.accessibilityLabel(canPause ? "Pause match" : "Settings")
             }
             .padding(.horizontal, 16).frame(height: 62)
             .background(Color(white: 0.045))
@@ -61,14 +64,7 @@ struct MatchView: View {
                     Color.black.opacity(0.58)
                     panel {
                         Text("Paused").font(.title.bold())
-                        Toggle("Sound effects", isOn: $session.options.sound)
-                        Toggle("Haptics", isOn: $session.options.haptics)
-                        Toggle("Reduce effects", isOn: $session.options.reduced)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Paddle sensitivity")
-                            Slider(value: $session.options.sensitivity, in: 0.8...1.8, step: 0.1)
-                                .accessibilityLabel("Paddle sensitivity")
-                        }
+                        Button("Settings") { settingsOpen = true }.frame(minHeight: 44)
                         primary("Resume") { arena.resumeGame() }
                         Button("Restart match") { arena.begin() }.frame(minHeight: 44)
                     }
@@ -80,6 +76,29 @@ struct MatchView: View {
         }
         .background(Color.black.ignoresSafeArea())
         .tint(.white)
+        .sheet(isPresented: $settingsOpen) {
+            NavigationStack {
+                Form {
+                    Section("Match preferences") {
+                        Toggle("Sound effects", isOn: $session.options.sound)
+                        Toggle("Haptics", isOn: $session.options.haptics)
+                        Toggle("Reduce effects", isOn: $session.options.reduced)
+                        VStack(alignment: .leading, spacing: 1) {
+                            Text("Paddle sensitivity")
+                            Slider(value: $session.options.sensitivity, in: 0.8...1.8, step: 0.1)
+                                .accessibilityLabel("Paddle sensitivity")
+                        }
+                    }
+                    Section("Scoring") { Text(Score.rules) }
+                }
+                .navigationTitle("Settings")
+                .toolbar {
+                    ToolbarItem(placement: .confirmationAction) {
+                        Button("Done") { settingsOpen = false }
+                    }
+                }
+            }
+        }
         .onChange(of: reduced, initial: true) { _, value in arena.systemReduced = value }
         .onChange(of: scenePhase) { _, phase in if phase != .active { arena.pauseGame() } }
         .onReceive(NotificationCenter.default.publisher(for: AVAudioSession.interruptionNotification)
@@ -105,7 +124,7 @@ struct MatchView: View {
                 Text("PULSE").font(.system(size: 36, weight: .black, design: .rounded)).tracking(4)
                 Text("Drag left or right below midfield. Hit near the paddle ends to aim wider.")
                     .multilineTextAlignment(.center)
-                Text("First to 7, win by 2.\nAt 10–10, next point wins.")
+                Text(Score.rules)
                     .foregroundStyle(.secondary).multilineTextAlignment(.center)
                 primary("Start match") { arena.begin() }
             }
@@ -119,9 +138,12 @@ struct MatchView: View {
                 primary("Retry") { arena.begin() }
             }
         case .point(let side):
-            Text(side == .human ? "YOUR POINT" : "PULSE SCORES")
+            Text(status.score.isTiebreak ? "TIEBREAK" : (side == .human ? "YOUR POINT" : "PULSE SCORES"))
                 .font(.headline.monospaced()).tracking(2).padding()
                 .background(.black.opacity(0.86), in: Capsule()).allowsHitTesting(false)
+        case .serving where status.score.isTiebreak:
+            Text("NEXT POINT WINS").font(.headline.monospaced())
+                .padding().background(.black.opacity(0.86), in: Capsule()).allowsHitTesting(false)
         case .serving, .live:
             EmptyView()
         }
@@ -148,5 +170,11 @@ struct MatchView: View {
 
     private func panelBody<Content: View>(@ViewBuilder content: () -> Content) -> some View {
         VStack(spacing: 14, content: content).padding(22).fixedSize(horizontal: false, vertical: true)
+    }
+}
+
+private extension Score {
+    static var rules: String {
+        "First to \(target), win by 2.\nAt \(target)–\(target), next point wins."
     }
 }

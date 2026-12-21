@@ -12,11 +12,11 @@ final class MatchTests: XCTestCase {
     func testEveryReachableScoreAndLockout() {
         for side in [Side.human, .pulse] {
             let other: Side = side == .human ? .pulse : .human
-            for n in 0...10 {
+            for n in 0...5 {
                 var s = Score()
                 for _ in 0..<n { s.award(side); s.award(other) }
                 XCTAssertNil(s.winner)
-                let pointsNeeded = n == 10 ? 1 : max(7 - n, 2)
+                let pointsNeeded = n == 5 ? 1 : max(5 - n, 2)
                 for _ in 0..<pointsNeeded { XCTAssertNil(s.winner); s.award(side) }
                 XCTAssertEqual(s.winner, side)
                 let end = s
@@ -129,11 +129,12 @@ final class MatchTests: XCTestCase {
 
     func testSuddenDeathThroughActualPointResets() {
         var game = live()
-        for n in 0...20 {
+        for n in 0...10 {
             let humanScores = n.isMultiple(of: 2)
             game.ball = Ball(x: 0.5, y: humanScores ? Court.depth : 0, vx: 0, vy: humanScores ? 1 : -1)
             game.advance(0.05)
-            if n < 20 {
+            XCTAssertEqual(game.score.isTiebreak, n == 9)
+            if n < 10 {
                 XCTAssertEqual(game.phase, .point(humanScores ? .human : .pulse))
                 game.pause()
                 game.advance(1)
@@ -144,8 +145,8 @@ final class MatchTests: XCTestCase {
         }
         XCTAssertEqual(game.events, [.won(.human)])
         XCTAssertEqual(game.phase, .finished(.human))
-        XCTAssertEqual(game.score.human, 11)
-        XCTAssertEqual(game.score.pulse, 10)
+        XCTAssertEqual(game.score.human, 6)
+        XCTAssertEqual(game.score.pulse, 5)
     }
 
     func testFullMatches() {

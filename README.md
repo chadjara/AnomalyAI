@@ -2,7 +2,7 @@
 
 An offline iPhone arcade game by CJaraTech. Working title, Model 01 playtest only. No external runtime dependencies. No public distribution license is granted.
 
-Start a match, then drag horizontally anywhere below midfield. The paddle moves relative to your finger. Return near an end or swipe through contact to steer. First to seven wins by two, with sudden death at 10–10. Pause to adjust sound, haptics, effects or drag sensitivity, resume or restart. Retry is unlimited.
+Start a match, then drag horizontally anywhere below midfield. The paddle moves relative to your finger. Return near an end or swipe through contact to steer. First to five wins by two. At 5–5 the next point wins. Open Settings before play or from Pause to adjust sound, haptics, effects or drag sensitivity. Retry is unlimited.
 
 ## Build and verify
 
