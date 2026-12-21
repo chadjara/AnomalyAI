@@ -1,0 +1,548 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 56;
+	objects = {
+		B4935DF406850F39A02D7BE1 = {
+			isa = PBXFileReference;
+			path = "Match.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		73EE67C16B768DB37C6E2AFA = {
+			isa = PBXBuildFile;
+			fileRef = B4935DF406850F39A02D7BE1;
+		};
+		E25A805F00E969C464095C89 = {
+			isa = PBXFileReference;
+			path = "Preferences.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		7848CE6A11059F01B47DDAAC = {
+			isa = PBXBuildFile;
+			fileRef = E25A805F00E969C464095C89;
+		};
+		70EA1983C983DEACC1B61805 = {
+			isa = PBXGroup;
+			children = (B4935DF406850F39A02D7BE1, E25A805F00E969C464095C89, );
+			path = Core;
+			sourceTree = "<group>";
+		};
+		B6A0FEFA05CE094B3594FCE0 = {
+			isa = PBXFileReference;
+			path = "AnomalyApp.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		98241A384D26366A6DE75F98 = {
+			isa = PBXBuildFile;
+			fileRef = B6A0FEFA05CE094B3594FCE0;
+		};
+		C66339B832704D09E8642873 = {
+			isa = PBXFileReference;
+			path = "Arena.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		7E69402BF77A7D7E561C09C5 = {
+			isa = PBXBuildFile;
+			fileRef = C66339B832704D09E8642873;
+		};
+		B16B6325BA8F1CFBCC279108 = {
+			isa = PBXFileReference;
+			path = "Assets.xcassets";
+			sourceTree = "<group>";
+			lastKnownFileType = "folder.assetcatalog";
+		};
+		C408535C8934131DEB160BC0 = {
+			isa = PBXBuildFile;
+			fileRef = B16B6325BA8F1CFBCC279108;
+		};
+		6E61C59EB5550168ED2ADAB6 = {
+			isa = PBXFileReference;
+			path = "Feedback.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		98F2480096F20084ADD9F942 = {
+			isa = PBXBuildFile;
+			fileRef = 6E61C59EB5550168ED2ADAB6;
+		};
+		935D927A49E94B3DB6801CC2 = {
+			isa = PBXFileReference;
+			path = "Media/court.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		6A08437C1F64A34BC20C7953 = {
+			isa = PBXBuildFile;
+			fileRef = 935D927A49E94B3DB6801CC2;
+		};
+		F6CC166CC4BAE48856ED7653 = {
+			isa = PBXFileReference;
+			path = "Media/down.wav";
+			sourceTree = "<group>";
+			lastKnownFileType = "audio.wav";
+		};
+		9918DFF04416F274F00EEAC3 = {
+			isa = PBXBuildFile;
+			fileRef = F6CC166CC4BAE48856ED7653;
+		};
+		A76A31C5335014B6E5ED67F0 = {
+			isa = PBXFileReference;
+			path = "Media/human.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		38B72274C275C2A0FCE0C49A = {
+			isa = PBXBuildFile;
+			fileRef = A76A31C5335014B6E5ED67F0;
+		};
+		1CB89A6D62A42204DB550B5A = {
+			isa = PBXFileReference;
+			path = "Media/loss.wav";
+			sourceTree = "<group>";
+			lastKnownFileType = "audio.wav";
+		};
+		915904FC118AD69CC966B6E5 = {
+			isa = PBXBuildFile;
+			fileRef = 1CB89A6D62A42204DB550B5A;
+		};
+		EA483CA009B13376D0038099 = {
+			isa = PBXFileReference;
+			path = "Media/orb.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		7FEF3A1CAB63C9F0E4F4972D = {
+			isa = PBXBuildFile;
+			fileRef = EA483CA009B13376D0038099;
+		};
+		592A8F75AE87C46660561E60 = {
+			isa = PBXFileReference;
+			path = "Media/pulse-blink.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		70E341CF90C3F92E71AD5EE2 = {
+			isa = PBXBuildFile;
+			fileRef = 592A8F75AE87C46660561E60;
+		};
+		E1DE0FF15EC7CE3A5AF32DD4 = {
+			isa = PBXFileReference;
+			path = "Media/pulse-happy.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		B6630DC9A7F777EECB0088D1 = {
+			isa = PBXBuildFile;
+			fileRef = E1DE0FF15EC7CE3A5AF32DD4;
+		};
+		B9BE5DA48C9C5F1C7EA291CE = {
+			isa = PBXFileReference;
+			path = "Media/pulse-normal.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		8CFF17FEC23FE30DCB72386E = {
+			isa = PBXBuildFile;
+			fileRef = B9BE5DA48C9C5F1C7EA291CE;
+		};
+		F1870B9D3D85F36EB753A194 = {
+			isa = PBXFileReference;
+			path = "Media/pulse-oops.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		D6841B8A228FADA6778313C1 = {
+			isa = PBXBuildFile;
+			fileRef = F1870B9D3D85F36EB753A194;
+		};
+		5DF37478900BFEF097813CEF = {
+			isa = PBXFileReference;
+			path = "Media/pulse.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		B46DEF18F297F7C6E2D74B6B = {
+			isa = PBXBuildFile;
+			fileRef = 5DF37478900BFEF097813CEF;
+		};
+		6DC9F4E282B27BE71B44B3E7 = {
+			isa = PBXFileReference;
+			path = "Media/rail.wav";
+			sourceTree = "<group>";
+			lastKnownFileType = "audio.wav";
+		};
+		8FCBC3497AAA14402049337C = {
+			isa = PBXBuildFile;
+			fileRef = 6DC9F4E282B27BE71B44B3E7;
+		};
+		6F138F2029CA84BC61F649F3 = {
+			isa = PBXFileReference;
+			path = "Media/reflection.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		7DBC27038B338B9E1114DE03 = {
+			isa = PBXBuildFile;
+			fileRef = 6F138F2029CA84BC61F649F3;
+		};
+		CD9C801330CA91FA1AF6032C = {
+			isa = PBXFileReference;
+			path = "Media/reply.wav";
+			sourceTree = "<group>";
+			lastKnownFileType = "audio.wav";
+		};
+		81A72071B84BE0F7330DB358 = {
+			isa = PBXBuildFile;
+			fileRef = CD9C801330CA91FA1AF6032C;
+		};
+		196814DC2C33A250D82D345A = {
+			isa = PBXFileReference;
+			path = "Media/return.wav";
+			sourceTree = "<group>";
+			lastKnownFileType = "audio.wav";
+		};
+		1D94710998B1D84186997244 = {
+			isa = PBXBuildFile;
+			fileRef = 196814DC2C33A250D82D345A;
+		};
+		211493891AD26F15ED9BF2FE = {
+			isa = PBXFileReference;
+			path = "Media/shadow.png";
+			sourceTree = "<group>";
+			lastKnownFileType = "image.png";
+		};
+		2C30BECF541E9B56C9FB86F5 = {
+			isa = PBXBuildFile;
+			fileRef = 211493891AD26F15ED9BF2FE;
+		};
+		A10DE6D4CC64611D0E6F7412 = {
+			isa = PBXFileReference;
+			path = "Media/start.wav";
+			sourceTree = "<group>";
+			lastKnownFileType = "audio.wav";
+		};
+		E906EB83FE787D0A930521F9 = {
+			isa = PBXBuildFile;
+			fileRef = A10DE6D4CC64611D0E6F7412;
+		};
+		B8DBEEBC8DEA96633AA472AF = {
+			isa = PBXFileReference;
+			path = "Media/up.wav";
+			sourceTree = "<group>";
+			lastKnownFileType = "audio.wav";
+		};
+		6C85A0CD2048862584FCB07A = {
+			isa = PBXBuildFile;
+			fileRef = B8DBEEBC8DEA96633AA472AF;
+		};
+		D7EAF750D86C141CC4CB108C = {
+			isa = PBXFileReference;
+			path = "Media/win.wav";
+			sourceTree = "<group>";
+			lastKnownFileType = "audio.wav";
+		};
+		3D5FED6CDF1CAF6A34EBF9AF = {
+			isa = PBXBuildFile;
+			fileRef = D7EAF750D86C141CC4CB108C;
+		};
+		F048BFA7B57836F484F1B9C1 = {
+			isa = PBXFileReference;
+			path = "PrivacyInfo.xcprivacy";
+			sourceTree = "<group>";
+			lastKnownFileType = "text.xml";
+		};
+		3293CD42EAFEFD4DC7EBA14D = {
+			isa = PBXBuildFile;
+			fileRef = F048BFA7B57836F484F1B9C1;
+		};
+		0D04BFEB7D64B71C74FC925C = {
+			isa = PBXGroup;
+			children = (B6A0FEFA05CE094B3594FCE0, C66339B832704D09E8642873, B16B6325BA8F1CFBCC279108, 6E61C59EB5550168ED2ADAB6, 935D927A49E94B3DB6801CC2, F6CC166CC4BAE48856ED7653, A76A31C5335014B6E5ED67F0, 1CB89A6D62A42204DB550B5A, EA483CA009B13376D0038099, 592A8F75AE87C46660561E60, E1DE0FF15EC7CE3A5AF32DD4, B9BE5DA48C9C5F1C7EA291CE, F1870B9D3D85F36EB753A194, 5DF37478900BFEF097813CEF, 6DC9F4E282B27BE71B44B3E7, 6F138F2029CA84BC61F649F3, CD9C801330CA91FA1AF6032C, 196814DC2C33A250D82D345A, 211493891AD26F15ED9BF2FE, A10DE6D4CC64611D0E6F7412, B8DBEEBC8DEA96633AA472AF, D7EAF750D86C141CC4CB108C, F048BFA7B57836F484F1B9C1, );
+			path = App;
+			sourceTree = "<group>";
+		};
+		99F7CC281E37701AFFE3076B = {
+			isa = PBXFileReference;
+			path = "ArenaTests.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		F1572CDAE75C925F502AC873 = {
+			isa = PBXBuildFile;
+			fileRef = 99F7CC281E37701AFFE3076B;
+		};
+		267962C95006FF39FDA90271 = {
+			isa = PBXFileReference;
+			path = "MatchTests.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		818C5334DA66EC5DD17E0D49 = {
+			isa = PBXBuildFile;
+			fileRef = 267962C95006FF39FDA90271;
+		};
+		B36A9637C6E3B7281A09037A = {
+			isa = PBXFileReference;
+			path = "PreferencesTests.swift";
+			sourceTree = "<group>";
+			lastKnownFileType = "sourcecode.swift";
+		};
+		155C68E049496948833B7AD1 = {
+			isa = PBXBuildFile;
+			fileRef = B36A9637C6E3B7281A09037A;
+		};
+		E5C9D7030BADA2FE792AD7E4 = {
+			isa = PBXGroup;
+			children = (99F7CC281E37701AFFE3076B, 267962C95006FF39FDA90271, B36A9637C6E3B7281A09037A, );
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		DA7FD3782F4A92D038690B6F = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"ALWAYS_SEARCH_USER_PATHS" = NO;
+				"CLANG_ENABLE_MODULES" = YES;
+				"CLANG_ENABLE_OBJC_ARC" = YES;
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				SDKROOT = iphoneos;
+				"SWIFT_VERSION" = "5.0";
+				"TARGETED_DEVICE_FAMILY" = 1;
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"SUPPORTS_MACCATALYST" = NO;
+				"CODE_SIGN_STYLE" = Automatic;
+				"GENERATE_INFOPLIST_FILE" = YES;
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"ENABLE_TESTABILITY" = YES;
+				"SWIFT_OPTIMIZATION_LEVEL" = "-Onone";
+				"SWIFT_ACTIVE_COMPILATION_CONDITIONS" = "DEBUG $(inherited)";
+				"ONLY_ACTIVE_ARCH" = YES;
+				"DEBUG_INFORMATION_FORMAT" = dwarf;
+			};
+			name = Debug;
+		};
+		0FDFF1B7E4E29F715B436E52 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"ALWAYS_SEARCH_USER_PATHS" = NO;
+				"CLANG_ENABLE_MODULES" = YES;
+				"CLANG_ENABLE_OBJC_ARC" = YES;
+				"IPHONEOS_DEPLOYMENT_TARGET" = "17.0";
+				SDKROOT = iphoneos;
+				"SWIFT_VERSION" = "5.0";
+				"TARGETED_DEVICE_FAMILY" = 1;
+				"SUPPORTED_PLATFORMS" = "iphoneos iphonesimulator";
+				"SUPPORTS_MACCATALYST" = NO;
+				"CODE_SIGN_STYLE" = Automatic;
+				"GENERATE_INFOPLIST_FILE" = YES;
+				"PRODUCT_NAME" = "$(TARGET_NAME)";
+				"SWIFT_COMPILATION_MODE" = wholemodule;
+				"SWIFT_OPTIMIZATION_LEVEL" = "-O";
+				"DEBUG_INFORMATION_FORMAT" = "dwarf-with-dsym";
+				"VALIDATE_PRODUCT" = YES;
+			};
+			name = Release;
+		};
+		B7BFEB684DC14D31BBDBFB61 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (DA7FD3782F4A92D038690B6F, 0FDFF1B7E4E29F715B436E52, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		DF51EF0B475B2D5613DA4063 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.cjaratech.anomalyai";
+				"MARKETING_VERSION" = "0.1.0";
+				"CURRENT_PROJECT_VERSION" = 1;
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Anomaly.AI";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = UIInterfaceOrientationPortrait;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle" = UIStatusBarStyleLightContent;
+				"INFOPLIST_FILE" = "App/Info.plist";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.arcade-games";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = AppIcon;
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks", );
+			};
+			name = Debug;
+		};
+		AF6FE084FC7B229B6D656F3D = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.cjaratech.anomalyai";
+				"MARKETING_VERSION" = "0.1.0";
+				"CURRENT_PROJECT_VERSION" = 1;
+				"INFOPLIST_KEY_CFBundleDisplayName" = "Anomaly.AI";
+				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = UIInterfaceOrientationPortrait;
+				"INFOPLIST_KEY_UIApplicationSceneManifest_Generation" = YES;
+				"INFOPLIST_KEY_UILaunchScreen_Generation" = YES;
+				"INFOPLIST_KEY_UIStatusBarStyle" = UIStatusBarStyleLightContent;
+				"INFOPLIST_FILE" = "App/Info.plist";
+				"INFOPLIST_KEY_LSApplicationCategoryType" = "public.app-category.arcade-games";
+				"ASSETCATALOG_COMPILER_APPICON_NAME" = AppIcon;
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks", );
+			};
+			name = Release;
+		};
+		8B40A75C4E0D984FB677490F = {
+			isa = XCConfigurationList;
+			buildConfigurations = (DF51EF0B475B2D5613DA4063, AF6FE084FC7B229B6D656F3D, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		0606EBDA8C365D98F3570F43 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.cjaratech.anomalyai.tests";
+				"BUNDLE_LOADER" = "$(TEST_HOST)";
+				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/AnomalyAI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AnomalyAI";
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", );
+			};
+			name = Debug;
+		};
+		456876016D5892C6E1C1A659 = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				"PRODUCT_BUNDLE_IDENTIFIER" = "com.cjaratech.anomalyai.tests";
+				"BUNDLE_LOADER" = "$(TEST_HOST)";
+				"TEST_HOST" = "$(BUILT_PRODUCTS_DIR)/AnomalyAI.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AnomalyAI";
+				"LD_RUNPATH_SEARCH_PATHS" = ("$(inherited)", "@executable_path/Frameworks", "@loader_path/Frameworks", );
+			};
+			name = Release;
+		};
+		C1417AC9B70E3D63FA1BBE82 = {
+			isa = XCConfigurationList;
+			buildConfigurations = (0606EBDA8C365D98F3570F43, 456876016D5892C6E1C1A659, );
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		1241936D4DD3AAD68FE7BFBD = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 244210E48437B6556980A702;
+			proxyType = 1;
+			remoteGlobalIDString = 5D6E8B9B34C9ECA1BD31F329;
+			remoteInfo = AnomalyAI;
+		};
+		8CE3E71EF8635D2BF27913BB = {
+			isa = PBXTargetDependency;
+			target = 5D6E8B9B34C9ECA1BD31F329;
+			targetProxy = 1241936D4DD3AAD68FE7BFBD;
+		};
+		E47167753A95250D7ED6F593 = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.application";
+			includeInIndex = 0;
+			path = "AnomalyAI.app";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		62A3F020D3F36C5F3795F98C = {
+			isa = PBXSourcesBuildPhase;
+			files = (73EE67C16B768DB37C6E2AFA, 7848CE6A11059F01B47DDAAC, 98241A384D26366A6DE75F98, 7E69402BF77A7D7E561C09C5, 98F2480096F20084ADD9F942, );
+			buildActionMask = 2147483647;
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		8DB5FC9E3F8CD430F4D71F7D = {
+			isa = PBXFrameworksBuildPhase;
+			files = ();
+			buildActionMask = 2147483647;
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DAD1008A8E09232510892136 = {
+			isa = PBXResourcesBuildPhase;
+			files = (C408535C8934131DEB160BC0, 6A08437C1F64A34BC20C7953, 9918DFF04416F274F00EEAC3, 38B72274C275C2A0FCE0C49A, 915904FC118AD69CC966B6E5, 7FEF3A1CAB63C9F0E4F4972D, 70E341CF90C3F92E71AD5EE2, B6630DC9A7F777EECB0088D1, 8CFF17FEC23FE30DCB72386E, D6841B8A228FADA6778313C1, B46DEF18F297F7C6E2D74B6B, 8FCBC3497AAA14402049337C, 7DBC27038B338B9E1114DE03, 81A72071B84BE0F7330DB358, 1D94710998B1D84186997244, 2C30BECF541E9B56C9FB86F5, E906EB83FE787D0A930521F9, 6C85A0CD2048862584FCB07A, 3D5FED6CDF1CAF6A34EBF9AF, 3293CD42EAFEFD4DC7EBA14D, );
+			buildActionMask = 2147483647;
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5D6E8B9B34C9ECA1BD31F329 = {
+			isa = PBXNativeTarget;
+			name = AnomalyAI;
+			buildPhases = (62A3F020D3F36C5F3795F98C, 8DB5FC9E3F8CD430F4D71F7D, DAD1008A8E09232510892136, );
+			buildConfigurationList = 8B40A75C4E0D984FB677490F;
+			buildRules = ();
+			dependencies = ();
+			productName = AnomalyAI;
+			productReference = E47167753A95250D7ED6F593;
+			productType = "com.apple.product-type.application";
+		};
+		30E68051B3C3E5C379F519BF = {
+			isa = PBXFileReference;
+			explicitFileType = "wrapper.cfbundle";
+			includeInIndex = 0;
+			path = "AnomalyAITests.xctest";
+			sourceTree = "BUILT_PRODUCTS_DIR";
+		};
+		9B641E281D2A1EAD23360B4B = {
+			isa = PBXSourcesBuildPhase;
+			files = (F1572CDAE75C925F502AC873, 818C5334DA66EC5DD17E0D49, 155C68E049496948833B7AD1, );
+			buildActionMask = 2147483647;
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		0C409666D69B385A63CC2362 = {
+			isa = PBXFrameworksBuildPhase;
+			files = ();
+			buildActionMask = 2147483647;
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		5B525DEA3A2655F68657E260 = {
+			isa = PBXResourcesBuildPhase;
+			files = ();
+			buildActionMask = 2147483647;
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		668D4586DE0C1CDBBC6AAF9D = {
+			isa = PBXNativeTarget;
+			name = AnomalyAITests;
+			buildPhases = (9B641E281D2A1EAD23360B4B, 0C409666D69B385A63CC2362, 5B525DEA3A2655F68657E260, );
+			buildConfigurationList = C1417AC9B70E3D63FA1BBE82;
+			buildRules = ();
+			dependencies = (8CE3E71EF8635D2BF27913BB, );
+			productName = AnomalyAITests;
+			productReference = 30E68051B3C3E5C379F519BF;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		0A3E27B8CA818264D75C8D81 = {
+			isa = PBXGroup;
+			children = (E47167753A95250D7ED6F593, 30E68051B3C3E5C379F519BF, );
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4813494D137E1631BBA301D5 = {
+			isa = PBXGroup;
+			children = (70EA1983C983DEACC1B61805, 0D04BFEB7D64B71C74FC925C, E5C9D7030BADA2FE792AD7E4, 0A3E27B8CA818264D75C8D81, );
+			sourceTree = "<group>";
+		};
+		244210E48437B6556980A702 = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 2600;
+				TargetAttributes = {
+					5D6E8B9B34C9ECA1BD31F329 = {
+						CreatedOnToolsVersion = "26.0";
+					};
+					668D4586DE0C1CDBBC6AAF9D = {
+						CreatedOnToolsVersion = "26.0";
+						TestTargetID = 5D6E8B9B34C9ECA1BD31F329;
+					};
+				};
+			};
+			buildConfigurationList = B7BFEB684DC14D31BBDBFB61;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (en, Base, );
+			mainGroup = 4813494D137E1631BBA301D5;
+			productRefGroup = 0A3E27B8CA818264D75C8D81;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (5D6E8B9B34C9ECA1BD31F329, 668D4586DE0C1CDBBC6AAF9D, );
+		};
+	};
+	rootObject = 244210E48437B6556980A702;
+}
