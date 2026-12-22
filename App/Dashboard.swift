@@ -97,7 +97,7 @@ struct Dashboard: View {
             ScrollView {
                 VStack(spacing: 15) {
                     HStack {
-                        Text("CJARATECH   /   ARCADE").font(.caption2.weight(.bold).monospaced()).tracking(2)
+                        Text("THE HUMAN TRIAL").font(.caption2.weight(.bold).monospaced()).tracking(2)
                         Spacer()
                         Button { s.page = .settings } label: {
                             Image(systemName:"gearshape").frame(width:44,height:44)

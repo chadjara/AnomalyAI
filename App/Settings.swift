@@ -91,8 +91,7 @@ struct Settings: View {
                 Button("Restore default settings") { session.options = .defaults }
             }
             Section("About") {
-                Text("Anomaly.AI · " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") + " · CJaraTech")
-                Text("Original game and sound design by CJaraTech. Character art and movie sequences created with Google Gemini. Original dialogue rendered offline with Kokoro.")
+                Text("Anomaly.AI · " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? ""))
                 Text("Privacy · The game works offline. Progress and preferences stay on your device. We collect and transmit no personal information. No ads, analytics or tracking.")
             }
         }.navigationTitle("Settings")
