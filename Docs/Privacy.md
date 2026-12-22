@@ -1,5 +1,7 @@
 # Anomaly.AI privacy policy
 
-This PULSE build does not collect or transmit personal information. It works offline, has no accounts, ads, tracking, analytics, external AI calls or network services, and requests no personal data permissions. Sound, haptic, reduced effects and sensitivity choices are saved locally using Apple’s preferences system. The game keeps match scores in memory.
+CJaraTech’s Anomaly.AI works offline. The game does not collect or transmit personal information. It has no account system, ads, analytics, tracking, remote AI services or network dependencies. It requests no access to contacts, photos, location, camera or microphone.
 
-Apple operates TestFlight and may process diagnostic information and tester feedback under its own terms. The game contains no separate reporting system.
+Your device stores campaign progress, unlocks, cosmetic choices, victory count, best rally and settings. Quick Play saves no match records. The game does not save unfinished rallies. Settings lets you clear campaign data after confirmation and restore default preferences separately.
+
+Apple operates TestFlight and may process diagnostic information or tester feedback under its own terms. The game contains no separate reporting system.

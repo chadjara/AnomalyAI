@@ -1,8 +1,8 @@
-# Level 1 • PULSE
+# The Human Trial • 0.2.0
 
-- Implemented the offline iPhone match, drag controls, projected court, limited opponent, first to five with a 5–5 tiebreak, pause and retry, original fallback visuals and sounds, haptics and saved preferences.
-- Swift 6.2 on Linux passed 12 XCTest cases. Across 24 seeded matches an idle paddle went 0–12 and a tracking paddle went 12–0. With vertical speed 1.1, PULSE returned 100/100 shots at horizontal speed 0.2 and 17/100 at 1.55. These are simulations, not human playtests.
-- Xcode project parsed, asset and workflow checks passed. [GitHub Actions run 50882919435](https://github.com/chadjara/AnomalyAI/actions/runs/50882919435) compiled commit `0e35c4d` with Xcode 26.6. All 13 tests passed on the iPhone 17 Pro simulator running iOS 26.5, including the bundled resource and session test.
-- Build 1.4 uploaded and tested on iPhone. Follow-up changes add the shorter match, a tiebreak notice and Settings before play and from Pause. All 12 portable tests passed again.
-- Pending developer art review. See PULSE-Art.md for the manual Gemini exchange. No external assets or video integrated.
-- Stop after verified TestFlight delivery. Await physical iPhone testing and explicit approval. No campaign or other opponents in scope.
+- PULSE was tested on iPhone. Developer approved the shorter scoring rules and the second PULSE design, then authorized the full campaign and delegated review of later models.
+- Campaign and Quick Play implemented for iPhone in SwiftUI, SpriteKit and AVFoundation. Ten regular challengers, the hidden encounter, persistent rewards, replayable scenes, settings and arena customization. No runtime service dependencies.
+- Gemini supplied the three character sheets for the later generations, the approved PULSE reference and three movie sequences. See [Media](Media.md) for integration details. The shared victory shot accompanies unique character reactions and dialogue.
+- All 19 portable tests passed with Swift 6.2. The Xcode project and its media references passed local inspection. All five scores and three clips decoded. Two additional simulator tests check integration.
+- The balance probe simulated three response patterns over 36 seeds on every stage. The slow pattern won 25 against PULSE, 11 against MIRROR and 3 against the hidden opponent. Adjacent stages overlap and skilled simulated input can win consistently. Device tuning remains important.
+- Simulator build and TestFlight upload tracked in GitHub Actions. See [Release](Release.md) for device checks and publication gates.

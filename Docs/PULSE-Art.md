@@ -1,3 +1,5 @@
+> Historical Level 1 brief. Campaign artwork, developer approval and current assets are documented in [Media.md](Media.md).
+
 # PULSE • visual review and Gemini handoff
 
 **Scope** — Model 01 only. Use the existing included Gemini allowance in the consumer interface. Stop on any paid, trial, credit purchase or overage prompt. No API keys, Flow, Veo, video, voice or cinematic assets for this build. The app never calls Gemini.
