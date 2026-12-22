@@ -1,7 +1,7 @@
 import AVFoundation
 import UIKit
 
-final class Feedback {
+@MainActor final class Feedback {
     private var players: [String: AVAudioPlayer] = [:]
     private var bed: AVAudioPlayer?
     private var signal: AVAudioPlayer?

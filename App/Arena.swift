@@ -119,6 +119,7 @@ final class Arena: SKScene {
     }
 
     func stop() {
+        match.pause()
         feedback.stop()
         activeTouch = nil
         isPaused = true

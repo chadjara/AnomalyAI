@@ -70,13 +70,17 @@ struct Opponent {
         return Court.radius + min(t, 2 * span - t)
     }
 
-    mutating func observe(_ ball: Ball, dt: Double, player: Double = 0.5) {
+    mutating func observe(_ ball: Ball, dt: Double, player: Double = 0.5, rally: Int = 0) {
         untilSample -= dt
         guard untilSample <= 0 else { return }
         untilSample += interval
         let noise = (random.unit() * 2 - 1) * error
         if model == .pulse {
-            target = ball.vy > 0 ? Court.limit(ball.x + lookahead * ball.vx + noise) : 0.5
+            if ball.vy > 0 && !incoming {
+                mistake = rally > 3 && random.unit() < 0.18 ? (random.unit() < 0.5 ? 0.16 : -0.16) : 0
+            }
+            incoming = ball.vy > 0
+            target = incoming ? Court.limit(ball.x + lookahead * ball.vx + noise + mistake) : 0.5
             return
         }
         let adapt = Double(stats.adaptation) / 10
@@ -93,8 +97,9 @@ struct Opponent {
             incoming = true
             samples += 1
             let unexpected = abs(pattern - (future - 0.5) * 2)
-            let risk = 0.215 - 0.013 * Double(stats.accuracy)
-                + max(0, unexpected - 0.55) * 0.16 * adapt + abs(ball.vx) * 0.065
+            let pressure = min(0.20, Double(max(0, rally - 24)) * 0.007)
+            let risk = 0.094 - 0.0078 * Double(stats.accuracy) + pressure
+                + max(0, unexpected - 0.55) * 0.06 * adapt + abs(ball.vx) * 0.019
             mistake = random.unit() < risk ? (future > 0.5 ? -0.24 : 0.24) : 0
             let rate = 0.06 + adapt * 0.42
             pattern += ((future - 0.5) * 2 - pattern) * rate
@@ -107,15 +112,22 @@ struct Opponent {
             let spread = ball.vx * 0.09
             aim = (Self.reflected(aim - spread) + 2 * future + Self.reflected(aim + spread)) / 4
         }
+        let projected = aim
         if model.id >= Model.probe.id {
-            let far = player < 0.5 ? 0.91 : 0.09
+            let far = player < 0.5 ? 0.96 : 0.04
             var lane = far
             if model == .feint && eta > 0.19 { lane = 1 - far }
-            if stats.adaptation >= 8 && emphasis < 0 { lane = far > 0.5 ? 1.25 : -0.25 }
+            if stats.adaptation >= 7 && emphasis < 0 {
+                // Aim through a rail to disguise the target.
+                lane = far > 0.5 ? 1.12 : -0.12
+            }
             // Offset the real paddle to aim the same physical rebound a player would get.
             let angle = atan((lane - aim) / (Court.depth - 2 * Court.inset))
-            aim -= angle * Court.halfWidth / 0.92 * (0.68 + 0.32 * adapt)
+            aim -= angle * Court.halfWidth / 0.92 * (0.83 + 0.17 * adapt)
+        } else {
+            let direction = future > 0.5 ? 1.0 : -1.0
+            aim += direction * Double(stats.prediction) * 0.008
         }
-        target = Court.limit(mistake == 0 ? aim + noise : future + mistake + noise)
+        target = Court.limit(mistake == 0 ? aim + noise : projected + mistake + noise)
     }
 }

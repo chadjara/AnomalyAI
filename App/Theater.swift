@@ -1,7 +1,7 @@
 import SwiftUI
 import AVFoundation
 
-private final class FilmSurface: UIView {
+@MainActor private final class FilmSurface: UIView {
     override class var layerClass: AnyClass { AVPlayerLayer.self }
 }
 private struct Screen: UIViewRepresentable {
@@ -75,7 +75,7 @@ private final class Projector: ObservableObject {
     }
 }
 
-struct Theater: View {
+@MainActor struct Theater: View {
     let scene: SceneID, options: Preferences, finish: ()->Void
     @StateObject private var projector: Projector
     @Environment(\.scenePhase) private var phase

@@ -133,9 +133,10 @@ struct Match {
                 }
             }
         }
-        ai.observe(phase == .live ? ball : Ball(), dt: dt, player: human)
+        ai.observe(phase == .live ? ball : Ball(), dt: dt, player: human, rally: rally)
         let hp = max(-Self.playerSpeed, min(Self.playerSpeed, (Court.limit(target) - human) / dt))
-        let aim = min(1 - enemyWidth, max(enemyWidth, ai.target))
+        let bound = effect == .expand ? 0.182 : Court.halfWidth
+        let aim = min(1 - bound, max(bound, ai.target))
         let op = max(-ai.maxSpeed, min(ai.maxSpeed, (aim - opponent) / dt))
         if phase == .live { fly(dt, hp, op) }
         human = Court.limit(human + hp * dt)
@@ -197,7 +198,8 @@ struct Match {
             if travel == t {
                 let impact = (ball.x - paddle - v * (dt - left)) / width
                 let angle = min(1.02, max(-1.02, 0.92 * impact + 0.19 * min(1, max(-1, v / 1.6))))
-                let speed = min(Self.speedLimit, hypot(ball.vx, ball.vy) + 0.067)
+                let gain = 0.067 + Double(model.id - 1) * 0.006
+                let speed = min(Self.speedLimit, hypot(ball.vx, ball.vy) + gain)
                 ball.vx = speed * sin(angle)
                 ball.vy = direction * speed * cos(angle)
                 rally += 1
