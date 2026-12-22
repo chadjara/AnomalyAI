@@ -49,7 +49,7 @@ extension ArenaTests {
             s.arena.stop()
         }
         for i in 1...5 { XCTAssertNotNil(Feedback.audio("score\(i)",ext:"m4a")) }
-        for clip in ["opening","victory","reveal"] {
+        for clip in ["opening","victory","reveal","returning","keepsake","memory","tape"] {
             XCTAssertNotNil(Bundle.main.url(forResource:clip,withExtension:"mp4"))
         }
         s.challenge(.anomaly,.practice)
@@ -59,6 +59,8 @@ extension ArenaTests {
         XCTAssertEqual(s.page,.match)
         s.leave(.home)
         XCTAssertEqual(s.progress,Campaign())
+        s.options.sound = false
+        XCTAssertFalse(Preferences(store: store).sound)
         s.campaign()
         XCTAssertEqual(s.film,.opening)
         s.finishFilm()
@@ -70,6 +72,34 @@ extension ArenaTests {
         XCTAssertEqual(s.arena.match.model,.pulse)
         s.leave(.home)
         XCTAssertTrue(Campaign.load(from:store).started)
+    }
+
+    @MainActor
+    func testVoiceMastersAndMovieControls() throws {
+        for (key, cues) in Recordings.tracks {
+            let voice = try XCTUnwrap(Feedback.audio("voice-" + key, ext: "m4a"))
+            XCTAssertEqual(voice.duration, cues.reduce(0) { $0 + $1.duration }, accuracy: 0.12, key)
+        }
+        for model in Model.allCases {
+            for id in 0...4 {
+                let key = "react-" + model.name.lowercased() + "-" + String(id)
+                XCTAssertNotNil(Feedback.audio(key, ext: "m4a"), key)
+            }
+        }
+        var p = Preferences.defaults
+        let film = Projector(.victory(.pulse))
+        XCTAssertNotNil(film.player)
+        p.sound = false
+        film.mix(p)
+        XCTAssertEqual(film.player?.volume, 0)
+        var calls = 0
+        film.tick(p, quiet: true) { calls += 1 }
+        film.suspend()
+        film.skip { calls += 1 }
+        film.skip { calls += 1 }
+        film.tick(p, quiet: false) { calls += 1 }
+        XCTAssertTrue(film.track.finished)
+        XCTAssertEqual(calls, 1)
     }
 }
 #endif

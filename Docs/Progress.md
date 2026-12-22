@@ -1,8 +1,9 @@
-# The Human Trial • 0.2.0
+# The Human Trial • 0.3.0
 
 - PULSE was tested on iPhone. Developer approved the shorter scoring rules and the second PULSE design, then authorized the full campaign and delegated review of later models.
 - Campaign and Quick Play implemented for iPhone in SwiftUI, SpriteKit and AVFoundation. Ten regular challengers, the hidden encounter, persistent rewards, replayable scenes, settings and arena customization. No runtime service dependencies.
-- Gemini supplied the three character sheets for the later generations, the approved PULSE reference and three movie sequences. See [Media](Media.md) for integration details. The shared victory shot accompanies unique character reactions and dialogue.
-- All 19 portable tests passed with Swift 6.2. The Xcode project and its media references passed local inspection. All five scores and three clips decoded. Two additional simulator tests check integration.
+- Seven Gemini films and 24 voiced scenes follow the memory PULSE saves. Tap a scene or use Skip. Mute from a film or pause, or disable character voices in Settings. See [Media](Media.md).
+- Eleven rivals respond to saves, pressure, points and match results. Each has five short voice reactions. Gameplay physics and difficulty are unchanged.
+- 21 portable tests passed. Resource references verified and all 91 MP4/M4A files decoded locally. Three iOS tests also cover the bundled voices, scene controls and session transitions.
 - The balance probe simulated three response patterns over 36 seeds on every stage. The slow pattern won 25 against PULSE, 11 against MIRROR and 3 against the hidden opponent. Adjacent stages overlap and skilled simulated input can win consistently. Device tuning remains important.
 - Simulator build and TestFlight upload tracked in GitHub Actions. See [Release](Release.md) for device checks and publication gates.

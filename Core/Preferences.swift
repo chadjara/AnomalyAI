@@ -11,7 +11,14 @@ struct Preferences: Equatable, Codable {
     var captionSize = 20.0
     var quietVisuals: Bool { reduced || glitches || motion || contrast }
     func volume(_ channel: Double) -> Float { sound ? Float(min(1, max(0, master * channel))) : 0 }
-    var showText: Bool { subtitles || volume(dialogue) == 0 }
+    // Optional storage keeps the previous mix.v1 saves decodable.
+    private var recordedVoices: Bool?
+    var voices: Bool {
+        get { recordedVoices ?? true }
+        set { recordedVoices = newValue }
+    }
+    var voiceLevel: Float { voices ? volume(dialogue) : 0 }
+    var showText: Bool { subtitles || voiceLevel == 0 }
     static let defaults = Self(fresh: ())
     private init(fresh: Void) {}
 

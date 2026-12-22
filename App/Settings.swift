@@ -59,7 +59,9 @@ struct Settings: View {
                 slider("Master", $session.options.master)
                 slider("Music", $session.options.music)
                 slider("Sound effects", $session.options.effects)
-                slider("Dialogue", $session.options.dialogue)
+                Toggle("Character voices", isOn: $session.options.voices)
+                slider("Dialogue", $session.options.dialogue).disabled(!session.options.voices)
+                Text("Muted dialogue always shows subtitles. Silent mode mutes the entire game.").font(.footnote)
             }
             Section("Play") {
                 Toggle("Haptics",isOn:$session.options.haptics)
@@ -70,7 +72,7 @@ struct Settings: View {
             Section("Accessibility") {
                 Toggle("Subtitles",isOn:$session.options.subtitles)
                 slider("Subtitle size", $session.options.captionSize, 16...30, 2)
-                Text("Let the trial begin.").font(.system(size:session.options.captionSize))
+                Text("Because it’s your serve.").font(.system(size:session.options.captionSize))
                 Toggle("High contrast",isOn:$session.options.contrast)
                 Toggle("Reduce motion",isOn:$session.options.motion)
                 Toggle("Reduce effects",isOn:$session.options.reduced)
@@ -90,7 +92,7 @@ struct Settings: View {
             }
             Section("About") {
                 Text("Anomaly.AI · " + (Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String ?? "") + " · CJaraTech")
-                Text("Original game and sound design by CJaraTech. Character art and movie sequences created with Google Gemini. Voice playback uses Apple’s on-device speech tools.")
+                Text("Original game and sound design by CJaraTech. Character art and movie sequences created with Google Gemini. Original dialogue rendered offline with Kokoro.")
                 Text("Privacy · The game works offline. Progress and preferences stay on your device. We collect and transmit no personal information. No ads, analytics or tracking.")
             }
         }.navigationTitle("Settings")

@@ -8,7 +8,9 @@ The developer approved PULSE revision 2 and delegated review of the succeeding m
 | trace through anomaly, *-normal.png | Original Gemini sheets commissioned for this project. Two four-up sheets and one pair. Composited on device with tracking, light, tilt and reaction motion. |
 | court.png, court2 through court11 JPG | CJaraTech procedural projection, etched grid, changing walls, numerals, rail lights and stage emblems. |
 | orb, human, pulse, reflection, shadow PNG | Original ball, paddles, highlights and contact shadows. Only physical paddle coordinates affect collision size. |
-| opening, victory, reveal MP4 | Gemini video tool with ambient audio. The separate H.264/AAC excerpts show the arena approach, a shared winning shot and the secret reveal. Dialogue is separate. The two later exports included earlier segments, which were trimmed to prevent spoilers. |
+| opening, victory, reveal MP4 | Gemini video tool with ambient audio. The separate H.264/AAC excerpts show the arena approach, ARC’s break through the glass and the secret reveal. Dialogue is separate. The two later exports included earlier segments, which were trimmed to prevent spoilers. |
+| keepsake, tape, memory, returning MP4 | New Gemini shots of PULSE saving a return, PROBE uncovering a tape, MIRROR remembering the empty seat and the last serve at dawn. Each H.264/AAC excerpt is independent. The gold seam marks the memory. |
+| voice-*.m4a, react-*.m4a | Original script in Art/dialogue.txt, timed captions in Core/Recordings.swift and in-match lines in Core/Reaction.swift. 24 dialogue masters and 55 short responses rendered locally with [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) via kokoro-onnx. Only the rendered audio is bundled. |
 | score1 through score5 M4A | Original synthesized themes for models 1–2, 3–4, 5–7, 8–10 and the hidden challenger. The earlier Gemini music sample remains a private study outside this build. |
 | signal1 through signal11, alarm, start, rail, return, reply, up, down, win, loss WAV | Original generated signals and event cues. No third-party sound samples. |
 | AppIcon in Assets.xcassets | Original illustrated PULSE close-up. |

@@ -25,15 +25,16 @@ final class Session: ObservableObject {
     private var replay = false
     let arena = Arena(size: CGSize(width: Court.sceneWidth, height: Court.sceneHeight))
     @Published var status = Readout(Match())
-    @Published var options = Preferences() {
+    @Published var options: Preferences {
         didSet {
-            options.save()
+            options.save(to: store)
             arena.options = options
         }
     }
 
     init(store: UserDefaults = .standard) {
         self.store = store
+        options = Preferences(store: store)
         progress = Campaign.load(from: store)
         status = Readout(arena.match)
         arena.options = options
@@ -136,7 +137,10 @@ struct MatchView: View {
                 if status.paused {
                     Color.black.opacity(0.58)
                     panel {
-                        Text("Paused").font(.title.bold())
+                        HStack {
+                            Text("Paused").font(.title.bold())
+                            SoundSwitch(options: $session.options)
+                        }
                         Button("Settings") { settingsOpen = true }.frame(minHeight: 44)
                         primary("Resume") { arena.resumeGame() }
                         Button("Restart match") { arena.begin() }.frame(minHeight: 44)
@@ -193,6 +197,8 @@ struct MatchView: View {
             Color.black.opacity(0.3)
             panel {
                 Text(winner == .human ? "You win" : session.model.name + " wins").font(.largeTitle.bold())
+                Text(session.model.name + "  ·  " + session.model.response(winner == .human ? .beaten : .triumphant))
+                    .font(.subheadline.bold()).foregroundStyle(session.model.tint)
                 Text("\(status.score.human)  –  \(status.score.pulse)").font(.title.monospacedDigit())
                 Text("Your returns  \(arena.match.returns)\nLongest rally  \(arena.match.longest)")
                     .multilineTextAlignment(.center).foregroundStyle(.secondary)

@@ -18,7 +18,9 @@ struct Readout: Equatable {
 final class Arena: SKScene {
     private(set) var match = Match()
     var onChange: ((Readout) -> Void)?
-    var options = Preferences()
+    var options = Preferences() {
+        didSet { if !options.sound { feedback.stop() } }
+    }
     var systemReduced = false
     private var minimal: Bool { options.reduced || options.motion || systemReduced }
     private let room = SKSpriteNode(imageNamed: "court")
@@ -41,7 +43,9 @@ final class Arena: SKScene {
     private let effects = SKNode()
     private var previousTime: TimeInterval?
     private var lastTrail = 0.0
-    private var reactionUntil = 0.0
+    private var reaction = Reaction()
+    private let expression = Expression()
+    private var returnedAt = -1.0
     private var activeTouch: UITouch?
     private var origin = 0.0, anchor = 0.5
     private var aspect = 1.0
@@ -79,6 +83,7 @@ final class Arena: SKScene {
         robot.position = CGPoint(x: 195, y: 625)
         robot.zPosition = 1
         addChild(robot)
+        expression.attach(to: robot, in: self)
         for node in shadows + lamps + trail + [human, pulse, ball] {
             addChild(node)
             node.zPosition = 2
@@ -97,6 +102,9 @@ final class Arena: SKScene {
 
     func configure(_ model: Model, skin: Campaign) {
         selected = model
+        expression.configure(model)
+        reaction = Reaction()
+        returnedAt = -1
         self.skin = skin
         let stage = skin.court == 0 ? model.id : skin.court
         room.texture = SKTexture(imageNamed: stage == 1 ? "court" : "court\(stage).jpg")
@@ -133,7 +141,8 @@ final class Arena: SKScene {
         feedback.music(options)
         previousTime = nil
         activeTouch = nil
-        reactionUntil = 0
+        reaction = Reaction()
+        returnedAt = -1
         lastTrail = 0
         effects.removeAllChildren()
         isPaused = false
@@ -170,9 +179,14 @@ final class Arena: SKScene {
         match.advance(dt)
         for event in match.events {
             feedback.play(event, options: options)
+            let edge = abs(match.ball.x - match.human) > Court.halfWidth * 0.78
+            if let mood = reaction.react(event, score: match.score, rally: match.rally,
+                                         edge: edge, now: match.elapsed) {
+                feedback.respond(mood, at: match.elapsed, options: options)
+            }
             switch event {
             case .hit(let side):
-                if side == .pulse { reactionUntil = match.elapsed + 0.22 }
+                if side == .pulse { returnedAt = match.elapsed }
                 spark(count: 8)
             case .wall: spark(count: 4)
             default: break
@@ -202,26 +216,37 @@ final class Arena: SKScene {
 
     private func drawMatch() {
         let now = match.elapsed
-        let face: Int
-        switch match.phase {
-        case .point(let side), .finished(let side): face = side == .human ? 3 : 1
-        default:
-            face = now < reactionUntil ? 1 :
-                (!minimal && now.truncatingRemainder(dividingBy: 3.7) > 3.55 ? 2 : 0)
-        }
+        let mood = reaction.active(at: now)
+        let blink = !minimal && now.truncatingRemainder(dividingBy: 3.7) > 3.55
+        let recoil = minimal ? 0 : max(0, 1 - (now - returnedAt) * 4)
+        let face = mood.map { $0.isBright ? 1 : 3 } ?? (recoil > 0 ? 1 : blink ? 2 : 0)
         robot.texture = faces.count == 1 ? faces[0] : faces[face]
         let order = Double(selected.id)
         let h = min(126, (selected == .pulse ? 120 : 103 + order * 2) * min(1, aspect))
         let w = selected == .pulse ? h * 180 / 132 : h
         let bob = minimal ? 0 : sin(now * (1.2 + order * 0.21))
-        let kick = minimal || face == 0 || face == 2 ? 0.0 : face == 1 ? 4.0 : -6.0
+        let age = now - reaction.started
+        let strength = minimal || mood == nil ? 0 : max(0, 1 - age / reaction.duration)
+        let gaze = match.ball.x * 2 - 1
+        var lift = 0.0, tilt = 0.0
+        switch mood {
+        case .pleased, .triumphant: lift = 13 * abs(sin(age * 9)); tilt = 0.16
+        case .surprised: lift = -8; tilt = sin(age * 22) * 0.22
+        case .determined, .beaten: lift = -10; tilt = -0.12
+        case .impressed: lift = 6; tilt = -0.23
+        case .tense: tilt = sin(age * 15) * 0.09
+        case nil: break
+        }
+        let kick = recoil * 4 + strength * (mood == .surprised ? -6 : 5)
         robot.size = CGSize(width: (w + kick) / max(0.8, aspect), height: h + kick)
         robot.position.x = minimal ? 195 : 195 + (match.opponent - 0.5) * (selected == .mirror ? 62 : 25)
-        robot.position.y = 625 + (order < 3 ? 2 : 4) * bob + kick * 0.4
-        robot.zRotation = minimal ? 0 : selected == .arc ? bob * 0.28 : (0.5 - match.ball.x) * 0.12
+        robot.position.y = 625 + (order < 3 ? 2 : 4) * bob + lift * strength
+        robot.zRotation = minimal ? 0 : (selected == .arc ? bob * 0.28 : -gaze * 0.06) + tilt * strength
         robot.color = face == 3 ? .darkGray : selected.ink
-        robot.colorBlendFactor = selected == .pulse ? 0 : face == 3 ? 0.45 : face == 1 ? 0.22 : 0
-        halo.alpha = 0.25 + bob * 0.1
+        robot.colorBlendFactor = selected == .pulse ? 0 : face == 3 ? 0.35 : face == 1 ? 0.22 : 0
+        halo.alpha = 0.25 + bob * 0.1 + strength * 0.36
+        expression.display(selected, reaction: reaction, at: now, robot: robot,
+                           gaze: gaze, minimal: minimal, warning: match.effect != nil)
         room.color = .black
         room.colorBlendFactor = options.contrast ? 0.34 : 0.08
         backup.isHidden = match.backup == nil

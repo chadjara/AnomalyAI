@@ -115,19 +115,69 @@ extension GenerationTests {
         XCTAssertEqual(Preferences(store: store), p)
         XCTAssertEqual(p.volume(p.effects), 0)
         XCTAssertTrue(p.showText)
+        XCTAssertTrue(Preferences(store: store).voices)
+        p.sound = true
+        p.voices = false
+        p.save(to: store)
+        let saved = Preferences(store: store)
+        XCTAssertTrue(saved.showText)
+        XCTAssertEqual(saved.voiceLevel, 0)
+        XCTAssertGreaterThan(saved.volume(saved.music), 0)
+        XCTAssertFalse(saved.voices)
+    }
+
+    func testRecordingsAndSkip() throws {
+        let scenes = [SceneID.opening, .reveal, .ending] + Model.allCases.map(SceneID.intro)
+            + Model.standard.map(SceneID.victory)
+        XCTAssertEqual(Set(scenes.map(\.key)), Set(Recordings.tracks.keys))
+        XCTAssertEqual(Set(scenes.compactMap(\.movie)).count, 7)
         for m in Model.allCases {
-            XCTAssertFalse(m.profile.concession.isEmpty)
-            var t = Timeline(.intro(m))
-            XCTAssertEqual(t.current?.speaker, m.name)
-            t.tick(t.current!.duration, speaking: true)
+            XCTAssertEqual(SceneID.intro(m).script.first?.speaker, m.name)
+        }
+        for scene in scenes {
+            var t = Timeline(scene)
             XCTAssertFalse(t.finished)
-            t.tick(0.1)
+            if scene.movie != nil { XCTAssertGreaterThanOrEqual(t.duration, 9.5) }
+            for line in t.lines {
+                XCTAssertEqual(t.current, line)
+                XCTAssertFalse(line.text.isEmpty)
+                XCTAssertGreaterThan(line.duration, 1)
+                t.advance(to: t.elapsed + line.duration)
+            }
             XCTAssertTrue(t.finished)
         }
         var reveal = Timeline(.reveal)
+        XCTAssertFalse(reveal.movieReady)
+        reveal.advance(to: try XCTUnwrap(reveal.current).duration)
+        XCTAssertTrue(reveal.movieReady)
+        reveal.advance(to: reveal.duration - 0.1)
+        XCTAssertEqual(reveal.current?.speaker, "ANOMALY")
         reveal.skip()
-        reveal.tick(10)
+        reveal.skip()
+        reveal.advance(to: 100)
         XCTAssertNil(reveal.current)
+    }
+
+    func testReactionsFollowPlayAndExpire() {
+        var reaction = Reaction(), score = Score()
+        func send(_ e: Match.Event, _ time: Double, rally: Int = 0, edge: Bool = false) -> Mood? {
+            reaction.react(e, score: score, rally: rally, edge: edge, now: time)
+        }
+        XCTAssertNil(send(.hit(.human), 1))
+        XCTAssertEqual(send(.hit(.human), 2, edge: true), .impressed)
+        XCTAssertNil(send(.hit(.human), 3, rally: 7))
+        XCTAssertNil(reaction.active(at: 4))
+        XCTAssertEqual(send(.hit(.human), 10, rally: 7), .impressed)
+        XCTAssertEqual(send(.point(.human), 11), .surprised)
+        XCTAssertEqual(send(.point(.human), 14), .determined)
+        XCTAssertEqual(send(.point(.pulse), 17), .pleased)
+        for _ in 1...5 { score.award(.pulse); score.award(.human) }
+        XCTAssertEqual(send(.point(.human), 20), .tense)
+        XCTAssertEqual(send(.won(.human), 23), .beaten)
+        XCTAssertEqual(send(.won(.pulse), 23), .triumphant)
+        for m in Model.allCases {
+            XCTAssertNotEqual(m.response(.surprised), m.response(.pleased))
+        }
     }
 }
 

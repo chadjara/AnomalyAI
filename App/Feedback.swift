@@ -5,6 +5,9 @@ import UIKit
     private var players: [String: AVAudioPlayer] = [:]
     private var bed: AVAudioPlayer?
     private var signal: AVAudioPlayer?
+    private var replies: [Mood: AVAudioPlayer] = [:]
+    private var lastReply = -10.0
+    private var lastMood: Mood?
     private let contact = UIImpactFeedbackGenerator(style: .light)
     private let result = UINotificationFeedbackGenerator()
 
@@ -23,6 +26,9 @@ import UIKit
     func stop() {
         bed?.pause()
         signal?.stop()
+        for clip in replies.values { clip.stop() }
+        lastReply = -10
+        lastMood = nil
         for player in players.values where player.isPlaying { player.stop() }
     }
 
@@ -38,6 +44,7 @@ import UIKit
             name = side == .human ? "up" : "down"
             if options.haptics { result.notificationOccurred(side == .human ? .success : .warning) }
         case .won(let side):
+            for clip in replies.values { clip.stop() }
             bed?.pause()
             name = side == .human ? "win" : "loss"
             if options.haptics { result.notificationOccurred(side == .human ? .success : .error) }
@@ -56,7 +63,24 @@ extension Feedback {
         return try? AVAudioPlayer(contentsOf: url)
     }
 
+    func respond(_ mood: Mood, at time: Double, options: Preferences) {
+        guard options.voiceLevel > 0, let clip = replies[mood],
+              mood == .tense || (time - lastReply > 4 && (lastMood != mood || time - lastReply > 12)) else { return }
+        for reply in replies.values where reply.isPlaying { reply.stop() }
+        lastReply = time
+        lastMood = mood
+        clip.volume = options.voiceLevel * 0.82
+        clip.currentTime = 0
+        clip.play()
+    }
+
     func select(_ model: Model) {
+        replies.removeAll()
+        for mood: Mood in [.pleased, .surprised, .determined, .impressed, .tense] {
+            let key = "react-" + model.name.lowercased() + "-" + String(mood.rawValue)
+            replies[mood] = Self.audio(key, ext: "m4a")
+            replies[mood]?.prepareToPlay()
+        }
         let tier = model == .anomaly ? 5 : model.id <= 2 ? 1 : model.id <= 4 ? 2 : model.id <= 7 ? 3 : 4
         bed = Self.audio("score\(tier)", ext: "m4a")
         bed?.numberOfLoops = -1

@@ -51,7 +51,7 @@ struct Dashboard: View {
     var body: some View {
         Group {
             if let film = s.film {
-                Theater(scene: film, options: s.options, finish: s.finishFilm)
+                Theater(scene: film, options: $s.options, finish: s.finishFilm)
                     .id(String(describing: film))
             } else if s.page == .match {
                 MatchView(session:s)
@@ -224,13 +224,13 @@ struct Dashboard: View {
     private var archive: some View {
         List {
             if !s.progress.started { Text("Begin the campaign to recover the first recording.") }
-            else { Button("Replay · The Human Trial") { s.watch(.opening) } }
+            else { Button("Replay · The last light") { s.watch(.opening) } }
             ForEach(s.progress.roster.filter { $0.id <= s.progress.cleared }) { m in
                 Section(m.number + "  /  " + m.name) {
                     Text(m.profile.history)
                     Text(m.profile.log).font(.callout.monospaced())
                     Button("Replay challenge") { s.watch(.intro(m)) }
-                    Button("Replay " + (m == .anomaly ? "ending" : "victory")) { s.watch(m == .anomaly ? .ending : .victory(m)) }
+                    Button("Replay · " + SceneID.victory(m).chapter) { s.watch(m == .anomaly ? .ending : .victory(m)) }
                 }
             }
             if s.progress.revealed { Button("Replay · Shutdown 99%") { s.watch(.reveal) } }
