@@ -114,16 +114,28 @@ extension ArenaTests {
         session.progress.ballColor = .violet
         let restored = Session(store: store)
         let ball = try XCTUnwrap(restored.arena.childNode(withName: "matchBall") as? SKSpriteNode)
+        // SpriteKit can round RGBA channels when it stores a tint. Compare
+        // the displayed color to within a single 8-bit step per channel.
+        func assertTint(_ shade: BallColor, line: UInt = #line) {
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            var er: CGFloat = 0, eg: CGFloat = 0, eb: CGFloat = 0, ea: CGFloat = 0
+            XCTAssertTrue(ball.color.getRed(&r, green: &g, blue: &b, alpha: &a), line: line)
+            XCTAssertTrue(shade.ink.getRed(&er, green: &eg, blue: &eb, alpha: &ea), line: line)
+            XCTAssertEqual(r, er, accuracy: 1.0 / 255, line: line)
+            XCTAssertEqual(g, eg, accuracy: 1.0 / 255, line: line)
+            XCTAssertEqual(b, eb, accuracy: 1.0 / 255, line: line)
+            XCTAssertEqual(a, ea, accuracy: 1.0 / 255, line: line)
+            XCTAssertEqual(ball.colorBlendFactor, 1, line: line)
+        }
         restored.challenge(.trace, .practice)
-        XCTAssertEqual(ball.color, BallColor.violet.ink)
-        XCTAssertEqual(ball.colorBlendFactor, 1)
+        assertTint(.violet)
         restored.leave(.home)
         restored.progress.ballColor = .cyan
         restored.challenge(.pulse, .story)
         restored.finishFilm()
-        XCTAssertEqual(ball.color, BallColor.cyan.ink)
+        assertTint(.cyan)
         restored.arena.begin()
-        XCTAssertEqual(ball.color, BallColor.cyan.ink)
+        assertTint(.cyan)
         restored.leave(.home)
         restored.progress.ballColor = .white
         restored.challenge(.pulse, .practice)

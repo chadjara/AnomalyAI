@@ -16,12 +16,15 @@ for runtime in sorted((k for k in devices if ".iOS-" in k), key=version, reverse
 else:
     sys.exit("No available iPhone simulator")
 ')
+test_status=0
 xcodebuild -quiet -project AnomalyAI.xcodeproj -scheme AnomalyAI -configuration Debug \
     -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
-    -resultBundlePath "$RUNNER_TEMP/Match.xcresult" test
+    -resultBundlePath "$RUNNER_TEMP/Match.xcresult" test || test_status=$?
 xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Match.xcresult" | python3 -c '
 import sys,json
 r=json.load(sys.stdin)
 print(r["result"], "passed:", r["passedTests"], "failed:", r["failedTests"])
+for failure in r.get("testFailures", []): print(failure.get("testName"), failure.get("failureText"))
 if r["failedTests"] or r["passedTests"] < 26: sys.exit("Incomplete test suite")
 '
+exit "$test_status"
