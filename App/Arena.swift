@@ -5,11 +5,13 @@ struct Readout: Equatable {
     let phase: Match.Phase
     let score: Score
     let paused: Bool
+    let effect: Intrusion?
 
     init(_ match: Match) {
         phase = match.phase
         score = match.score
         paused = match.paused
+        effect = match.effect
     }
 }
 
@@ -18,10 +20,18 @@ final class Arena: SKScene {
     var onChange: ((Readout) -> Void)?
     var options = Preferences()
     var systemReduced = false
-    private var minimal: Bool { options.reduced || systemReduced }
+    private var minimal: Bool { options.reduced || options.motion || systemReduced }
+    private let room = SKSpriteNode(imageNamed: "court")
+    private let backup = SKSpriteNode(imageNamed: "pulse")
+    private let decoy = SKSpriteNode(imageNamed: "orb")
+    private let shade = SKSpriteNode(color: .black, size: CGSize(width: 390, height: 270))
+    private let shards = (0..<12).map { _ in SKSpriteNode(color: .cyan, size: .zero) }
+    private let halo = SKSpriteNode(imageNamed: "reflection")
+    private var selected = Model.pulse
+    private var skin = Campaign()
     private let feedback = Feedback()
     private let robot = SKSpriteNode(imageNamed: "pulse-normal")
-    private let faces = ["normal","happy","blink","oops"].map { SKTexture(imageNamed: "pulse-" + $0) }
+    private var faces = ["normal","happy","blink","oops"].map { SKTexture(imageNamed: "pulse-" + $0) }
     private let human = SKSpriteNode(imageNamed: "human")
     private let pulse = SKSpriteNode(imageNamed: "pulse")
     private let ball = SKSpriteNode(imageNamed: "orb")
@@ -40,7 +50,29 @@ final class Arena: SKScene {
         super.init(size: size)
         scaleMode = .fill
         isUserInteractionEnabled = true
-        let room = SKSpriteNode(imageNamed: "court")
+        addChild(backup)
+        backup.zPosition = 5
+        backup.color = .systemOrange
+        backup.colorBlendFactor = 0.72
+        addChild(decoy)
+        decoy.zPosition = 4
+        decoy.alpha = 0.45
+        decoy.color = .systemOrange
+        decoy.colorBlendFactor = 0.84
+        addChild(shade)
+        shade.position = CGPoint(x: 195, y: 402)
+        shade.zPosition = 1.5
+        shade.alpha = 0.5
+        for shard in shards {
+            addChild(shard)
+            shard.zPosition = 1.6
+            shard.alpha = 0.27
+        }
+        addChild(halo)
+        halo.position = CGPoint(x: 195, y: 606)
+        halo.size = CGSize(width: 300, height: 172)
+        halo.zPosition = 0.5
+        halo.blendMode = .add
         room.size = size
         room.position = CGPoint(x: size.width / 2, y: size.height / 2)
         addChild(room)
@@ -63,10 +95,41 @@ final class Arena: SKScene {
 
     required init?(coder aDecoder: NSCoder) { fatalError("Programmatic scene only") }
 
+    func configure(_ model: Model, skin: Campaign) {
+        selected = model
+        self.skin = skin
+        let stage = skin.court == 0 ? model.id : skin.court
+        room.texture = SKTexture(imageNamed: stage == 1 ? "court" : "court\(stage).jpg")
+        faces = model == .pulse ? ["normal","happy","blink","oops"].map { SKTexture(imageNamed: "pulse-" + $0) }
+                                 : [SKTexture(imageNamed: model.asset)]
+        halo.color = model.ink
+        halo.colorBlendFactor = 0.92
+        for (node, id) in [(human,skin.paddle),(pulse,model.id)] {
+            node.color = Model(rawValue: id)?.ink ?? .white
+            node.colorBlendFactor = id > 0 ? 0.44 : 0
+        }
+        for node in trail {
+            node.color = Model(rawValue: skin.trail)?.ink ?? .white
+            node.colorBlendFactor = skin.trail > 0 ? 0.8 : 0
+        }
+        feedback.select(model)
+        match = Match(model: model)
+        drawMatch()
+        onChange?(Readout(match))
+    }
+
+    func stop() {
+        feedback.stop()
+        activeTouch = nil
+        isPaused = true
+        effects.removeAllChildren()
+    }
+
     func begin() {
         feedback.stop()
-        match = Match()
+        match = Match(model: selected)
         match.start()
+        feedback.music(options)
         previousTime = nil
         activeTouch = nil
         reactionUntil = 0
@@ -83,6 +146,7 @@ final class Arena: SKScene {
         feedback.stop()
         activeTouch = nil
         effects.removeAllChildren()
+        drawMatch()
         isPaused = true
         onChange?(Readout(match))
     }
@@ -90,6 +154,7 @@ final class Arena: SKScene {
     func resumeGame() {
         previousTime = nil
         match.resume()
+        feedback.music(options)
         isPaused = false
         onChange?(Readout(match))
     }
@@ -114,6 +179,7 @@ final class Arena: SKScene {
         }
         drawMatch()
         let after = Readout(match)
+        if before.effect == nil, after.effect != nil { feedback.warn(options) }
         if after != before { onChange?(after) }
         if match.score.winner != nil { isPaused = true }
     }
@@ -142,15 +208,31 @@ final class Arena: SKScene {
             face = now < reactionUntil ? 1 :
                 (!minimal && now.truncatingRemainder(dividingBy: 3.7) > 3.55 ? 2 : 0)
         }
-        robot.texture = faces[face]
-        let h = min(128, 122 * aspect)
-        robot.size = CGSize(width: h * 180 / 132 / max(0.85, aspect), height: h)
-        robot.position.x = minimal ? 195 : 195 + (match.opponent - 0.5) * 25
-        robot.position.y = 625 + (minimal ? 0 : 2 * sin(now * 3))
-        robot.zRotation = minimal ? 0 : (0.5 - match.ball.x) * 0.12
+        robot.texture = faces.count == 1 ? faces[0] : faces[face]
+        let order = Double(selected.id)
+        let h = min(126, (selected == .pulse ? 120 : 103 + order * 2) * min(1, aspect))
+        let w = selected == .pulse ? h * 180 / 132 : h
+        let bob = minimal ? 0 : sin(now * (1.2 + order * 0.21))
+        let kick = minimal || face == 0 || face == 2 ? 0.0 : face == 1 ? 4.0 : -6.0
+        robot.size = CGSize(width: (w + kick) / max(0.8, aspect), height: h + kick)
+        robot.position.x = minimal ? 195 : 195 + (match.opponent - 0.5) * (selected == .mirror ? 62 : 25)
+        robot.position.y = 625 + (order < 3 ? 2 : 4) * bob + kick * 0.4
+        robot.zRotation = minimal ? 0 : selected == .arc ? bob * 0.28 : (0.5 - match.ball.x) * 0.12
+        robot.color = face == 3 ? .darkGray : selected.ink
+        robot.colorBlendFactor = selected == .pulse ? 0 : face == 3 ? 0.45 : face == 1 ? 0.22 : 0
+        halo.alpha = 0.25 + bob * 0.1
+        room.color = .black
+        room.colorBlendFactor = options.contrast ? 0.34 : 0.08
+        backup.isHidden = match.backup == nil
+        if let x = match.backup {
+            let y = Court.depth - Court.inset
+            backup.position = Court.project(x,y)
+            backup.size = CGSize(width: Court.width(y) * Match.backupWidth * 2,
+                                 height: Court.project(0,y + Court.cap).y - Court.project(0,y - Court.cap).y)
+        }
         for (i, node) in [human, pulse].enumerated() {
             let y = i == 0 ? Court.inset : Court.depth - Court.inset
-            let width = Court.width(y) * 2 * Court.halfWidth
+            let width = Court.width(y) * 2 * (i == 0 ? Court.halfWidth : match.enemyWidth)
             let height = Court.project(0, y + Court.cap).y - Court.project(0, y - Court.cap).y
             node.size = CGSize(width: width, height: height)
             node.position = Court.project(i == 0 ? match.human : match.opponent, y)
@@ -180,6 +262,20 @@ final class Arena: SKScene {
         let diameter = Court.radius * Court.width(b.y) * 2
         ball.position = Court.project(b.x, b.y)
         ball.size = CGSize(width: diameter * 3, height: diameter * 3 * aspect)
+        let safe = options.quietVisuals || systemReduced
+        shade.isHidden = safe || match.effect != .blackout
+        ball.alpha = match.effect == .ghost && !safe ? 0.64 : 1
+        decoy.isHidden = safe || match.effect != .decoy
+        decoy.size = ball.size
+        decoy.position = Court.project(1 - b.x, b.y)
+        let pixel = match.effect == .pixels
+        for (i, shard) in shards.enumerated() {
+            shard.isHidden = safe || !(pixel || match.effect == .glitch)
+            if !shard.isHidden {
+                shard.size = pixel ? CGSize(width: 17, height: 17) : CGSize(width: 85, height: 2)
+                shard.position = CGPoint(x: 195 + sin(now * 2 + Double(i)*5) * 96, y: Double(240 + i * 23))
+            }
+        }
         shadows[2].size = CGSize(width: diameter * 2, height: diameter)
         shadows[2].position = CGPoint(x: ball.position.x, y: ball.position.y - diameter * 0.66)
     }

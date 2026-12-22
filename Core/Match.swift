@@ -53,25 +53,6 @@ struct Ball: Equatable {
     var x = 0.5, y = Court.depth / 2, vx = 0.0, vy = 0.0
 }
 
-struct Pulse {
-    let interval = 0.185, maxSpeed = 0.83, lookahead = 0.065, error = 0.079
-    private(set) var target = 0.5
-    private var untilSample = 0.0
-    private var seed: UInt64
-
-    init(seed: UInt64) { self.seed = seed }
-
-    mutating func observe(_ ball: Ball, dt: Double) {
-        untilSample -= dt
-        guard untilSample <= 0 else { return }
-        untilSample += interval
-        // No wall prediction, future input access or score-dependent handicapping.
-        seed = seed &* 6364136223846793005 &+ 1442695040888963407
-        let noise = (Double(seed >> 32) / Double(UInt32.max) * 2 - 1) * error
-        target = ball.vy > 0 ? Court.limit(ball.x + lookahead * ball.vx + noise) : 0.5
-    }
-}
-
 struct Match {
     enum Phase: Equatable { case ready, serving, live, point(Side), finished(Side) }
     enum Event: Equatable { case serve, wall, hit(Side), point(Side), won(Side) }
@@ -88,12 +69,19 @@ struct Match {
     private(set) var elapsed = 0.0
     var ball = Ball()
     var target = 0.5
-    private var ai: Pulse
+    private(set) var protocols: Protocols
+    var effect: Intrusion? { protocols.active }
+    var enemyWidth: Double { effect == .expand ? min(0.182, opponent, 1 - opponent) : Court.halfWidth }
+    static let backupWidth = Court.halfWidth * 0.55
+    var backup: Double? { effect == .dual ? 1 - opponent : nil }
+    private var ai: Opponent
+    var model: Model { ai.model }
     private var remaining = 0.0, accumulated = 0.0
     private var offset: Int
 
-    init(seed: UInt64 = .random(in: 0...UInt64.max)) {
-        ai = Pulse(seed: seed)
+    init(seed: UInt64 = .random(in: 0...UInt64.max), model: Model = .pulse) {
+        protocols = Protocols(seed: seed)
+        ai = Opponent(seed: seed, model: model)
         offset = Int(seed % 8)
     }
 
@@ -105,6 +93,7 @@ struct Match {
 
     mutating func pause() {
         guard phase != .ready, score.winner == nil else { return }
+        protocols.resetPoint()
         paused = true
         target = human
     }
@@ -124,6 +113,7 @@ struct Match {
     }
 
     private mutating func step(_ dt: Double) {
+        protocols.advance(dt)
         if phase != .live {
             remaining -= dt
             if remaining <= 0 {
@@ -143,9 +133,10 @@ struct Match {
                 }
             }
         }
-        ai.observe(phase == .live ? ball : Ball(), dt: dt)
+        ai.observe(phase == .live ? ball : Ball(), dt: dt, player: human)
         let hp = max(-Self.playerSpeed, min(Self.playerSpeed, (Court.limit(target) - human) / dt))
-        let op = max(-ai.maxSpeed, min(ai.maxSpeed, (ai.target - opponent) / dt))
+        let aim = min(1 - enemyWidth, max(enemyWidth, ai.target))
+        let op = max(-ai.maxSpeed, min(ai.maxSpeed, (aim - opponent) / dt))
         if phase == .live { fly(dt, hp, op) }
         human = Court.limit(human + hp * dt)
         opponent = Court.limit(opponent + op * dt)
@@ -153,9 +144,9 @@ struct Match {
 
     // Sweep the ball against a moving capsule in paddle-relative coordinates.
     // Only the incoming half counts. Once behind the paddle the ball is lost.
-    static func contact(x: Double, y: Double, vx: Double, vy: Double, within dt: Double) -> Double? {
+    static func contact(x: Double, y: Double, vx: Double, vy: Double, within dt: Double, halfWidth: Double = Court.halfWidth) -> Double? {
         guard vy < 0, y >= 0 else { return nil }
-        let end = Court.halfWidth - Court.cap, r = Court.radius + Court.cap
+        let end = halfWidth - Court.cap, r = Court.radius + Court.cap
         let t = max(0, (r - y) / vy)
         guard t <= dt else { return nil }
         if abs(x + vx * t) <= end { return t }
@@ -169,31 +160,48 @@ struct Match {
     }
 
     private mutating func fly(_ dt: Double, _ hp: Double, _ op: Double) {
+        // Integrate using a scaled clock for the ball only. Removing overclock
+        // instantly restores the nominal velocity without changing its angle.
+        let rate = effect == .overclock ? min(1.18, Self.speedLimit / max(0.01, hypot(ball.vx, ball.vy))) : 1
         var left = dt
         // Resolve in time order, including a rail and a return in the same tick.
         for _ in 0..<4 where left > 0 {
             let bottom = ball.vy < 0
             let direction = bottom ? 1.0 : -1.0
-            let paddle = bottom ? human : opponent
-            let v = bottom ? hp : op
+            var paddle = bottom ? human : opponent
+            var v = bottom ? hp : op
+            var width = bottom ? Court.halfWidth : enemyWidth
+            let vx = ball.vx * rate, vy = ball.vy * rate
             let face = bottom ? Court.inset : Court.depth - Court.inset
             let wall = ball.vx < 0 ? Court.radius : 1 - Court.radius
-            let tw = ball.vx == 0 ? Double.infinity : max(0, (wall - ball.x) / ball.vx)
-            let t = Self.contact(x: ball.x - paddle - v * (dt - left),
-                                 y: direction * (ball.y - face), vx: ball.vx - v,
-                                 vy: direction * ball.vy, within: left) ?? .infinity
+            let tw = vx == 0 ? Double.infinity : max(0, (wall - ball.x) / vx)
+            func contactTime(_ center: Double, _ velocity: Double, _ half: Double) -> Double {
+                Self.contact(x: ball.x - center - velocity * (dt - left),
+                             y: direction * (ball.y - face), vx: vx - velocity,
+                             vy: direction * vy, within: left, halfWidth: half) ?? .infinity
+            }
+            var t = contactTime(paddle, v, width)
+            if !bottom, let other = backup {
+                let second = contactTime(other, -op, Self.backupWidth)
+                if second < t {
+                    t = second
+                    paddle = other
+                    v = -op
+                    width = Self.backupWidth
+                }
+            }
             let travel = min(left, t, tw)
-            ball.x += ball.vx * travel
-            ball.y += ball.vy * travel
+            ball.x += vx * travel
+            ball.y += vy * travel
             left -= travel
             if travel == t {
-                let impact = (ball.x - paddle - v * (dt - left)) / Court.halfWidth
+                let impact = (ball.x - paddle - v * (dt - left)) / width
                 let angle = min(1.02, max(-1.02, 0.92 * impact + 0.19 * min(1, max(-1, v / 1.6))))
                 let speed = min(Self.speedLimit, hypot(ball.vx, ball.vy) + 0.067)
                 ball.vx = speed * sin(angle)
                 ball.vy = direction * speed * cos(angle)
                 rally += 1
-                if bottom { returns += 1 }
+                if bottom { returns += 1; protocols.attempt(model) }
                 longest = max(longest, rally)
                 events.append(.hit(bottom ? .human : .pulse))
             } else if travel == tw {
@@ -204,6 +212,7 @@ struct Match {
         }
         if ball.y < -Court.radius || ball.y > Court.depth + Court.radius {
             let side: Side = ball.y < 0 ? .pulse : .human
+            protocols.resetPoint()
             score.award(side)
             ball.vx = 0
             ball.vy = 0

@@ -89,7 +89,7 @@ final class MatchTests: XCTestCase {
     }
 
     func testLimitedObservation() {
-        var ai = Pulse(seed: 0)
+        var ai = Opponent(seed: 0)
         ai.observe(Ball(x: 0.3, vx: 1, vy: 1), dt: Match.tick)
         let first = ai.target
         XCTAssertEqual(first, 0.3 + ai.lookahead, accuracy: ai.error)
@@ -158,7 +158,7 @@ final class MatchTests: XCTestCase {
                 if tracking && frame.isMultiple(of: 5) { game.target = game.ball.x }
                 let before = game.opponent
                 game.advance(1.0 / 60)
-                XCTAssertLessThanOrEqual(abs(before - game.opponent), Pulse(seed: 0).maxSpeed / 60 + 1e-10)
+                XCTAssertLessThanOrEqual(abs(before - game.opponent), Opponent(seed: 0).maxSpeed / 60 + 1e-10)
                 XCTAssertTrue((Court.halfWidth...1-Court.halfWidth).contains(game.human))
                 XCTAssertTrue((Court.radius...1-Court.radius).contains(game.ball.x))
                 if game.score.winner != nil { break }

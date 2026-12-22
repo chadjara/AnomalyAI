@@ -29,4 +29,47 @@ final class ArenaTests: XCTestCase {
         XCTAssertEqual(session.arena.match.longest, 0)
     }
 }
+
+extension ArenaTests {
+    @MainActor
+    func testBundledCampaignAndPractice() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName:name))
+        defer { store.removePersistentDomain(forName:name) }
+        let s = Session(store:store)
+        for m in Model.allCases {
+            XCTAssertNotNil(UIImage(named:m.asset),m.asset)
+            XCTAssertNotNil(UIImage(named:m.courtArt),m.courtArt)
+            XCTAssertNotNil(Feedback.audio("signal\(m.id)"))
+            s.arena.configure(m,skin:s.progress)
+            s.arena.begin()
+            s.arena.update(1)
+            s.arena.update(1.016)
+            XCTAssertEqual(s.arena.match.model,m)
+            s.arena.stop()
+        }
+        for i in 1...5 { XCTAssertNotNil(Feedback.audio("score\(i)",ext:"m4a")) }
+        for clip in ["opening","victory","reveal"] {
+            XCTAssertNotNil(Bundle.main.url(forResource:clip,withExtension:"mp4"))
+        }
+        s.challenge(.anomaly,.practice)
+        XCTAssertEqual(s.page,.home)
+        s.challenge(.ascend,.practice)
+        XCTAssertNil(s.film)
+        XCTAssertEqual(s.page,.match)
+        s.leave(.home)
+        XCTAssertEqual(s.progress,Campaign())
+        s.campaign()
+        XCTAssertEqual(s.film,.opening)
+        s.finishFilm()
+        XCTAssertEqual(s.page,.profile(.pulse,.story))
+        s.challenge(.pulse,.story)
+        XCTAssertEqual(s.film,.intro(.pulse))
+        s.finishFilm()
+        XCTAssertEqual(s.page,.match)
+        XCTAssertEqual(s.arena.match.model,.pulse)
+        s.leave(.home)
+        XCTAssertTrue(Campaign.load(from:store).started)
+    }
+}
 #endif

@@ -5,12 +5,24 @@ import AVFoundation
 @main
 struct AnomalyApp: App {
     var body: some Scene {
-        WindowGroup { MatchView().preferredColorScheme(.dark) }
+        WindowGroup { Dashboard() }
     }
+}
+
+enum Page: Equatable {
+    case home, stages, quick, profile(Model, Mode), archive, workshop, honors, settings, match
 }
 
 @MainActor
 final class Session: ObservableObject {
+    @Published var page: Page = .home
+    @Published var film: SceneID?
+    private let store: UserDefaults
+    @Published var progress: Campaign { didSet { progress.save(to: store) } }
+    private(set) var model = Model.pulse
+    private(set) var mode = Mode.story
+    private(set) var reward = false
+    private var replay = false
     let arena = Arena(size: CGSize(width: Court.sceneWidth, height: Court.sceneHeight))
     @Published var status = Readout(Match())
     @Published var options = Preferences() {
@@ -20,15 +32,76 @@ final class Session: ObservableObject {
         }
     }
 
-    init() {
+    init(store: UserDefaults = .standard) {
+        self.store = store
+        progress = Campaign.load(from: store)
         status = Readout(arena.match)
-        arena.onChange = { [weak self] status in self?.status = status }
+        arena.options = options
+        arena.onChange = { [weak self] status in
+            guard let self else { return }
+            let finished = self.status.score.winner == nil && status.score.winner != nil
+            if status.phase == .serving && status.score == Score() { self.reward = false }
+            self.status = status
+            if finished {
+                self.reward = self.progress.record(self.model, mode: self.mode, score: status.score,
+                                                   longest: self.arena.match.longest)
+                if self.mode == .story && status.score.winner == .human {
+                    self.film = self.model == .anomaly ? .ending : .victory(self.model)
+                }
+            }
+        }
+    }
+
+    func campaign() {
+        if progress.pendingReveal { film = .reveal }
+        else if !progress.started { film = .opening }
+        else { page = .profile(progress.next, .story) }
+    }
+
+    func challenge(_ m: Model, _ kind: Mode) {
+        guard progress.permits(m, mode: kind) else { return }
+        model = m
+        mode = kind
+        if kind == .practice { play() }
+        else if !progress.started { film = .opening }
+        else { film = .intro(m) }
+    }
+
+    private func play() {
+        reward = false
+        arena.configure(model, skin: progress)
+        page = .match
+        arena.begin()
+    }
+
+    func watch(_ scene: SceneID) { replay = true; film = scene }
+
+    func finishFilm() {
+        guard let scene = film else { return }
+        film = nil
+        if replay { replay = false; return }
+        switch scene {
+        case .opening:
+            progress.begin()
+            page = .profile(.pulse, .story)
+        case .intro: play()
+        case .victory(.ascend) where progress.pendingReveal: film = .reveal
+        case .reveal:
+            progress.reveal()
+            if page != .match { page = .profile(.anomaly, .story) }
+        default: break
+        }
+    }
+
+    func leave(_ destination: Page) {
+        arena.stop()
+        page = destination
     }
 }
 
 struct MatchView: View {
     @State private var settingsOpen = false
-    @StateObject private var session = Session()
+    @ObservedObject var session: Session
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.accessibilityReduceMotion) private var reduced
 
@@ -41,12 +114,12 @@ struct MatchView: View {
             HStack(spacing: 12) {
                 VStack(alignment: .leading, spacing: 1) {
                     Text("ANOMALY.AI").font(.system(size: 15, weight: .black, design: .rounded)).tracking(1)
-                    Text("MODEL 01").font(.system(size: 11, design: .monospaced)).tracking(1.8).foregroundStyle(.secondary)
+                    Text("MODEL " + session.model.number).font(.system(size: 11, design: .monospaced)).tracking(1.8).foregroundStyle(.secondary)
                 }
                 Spacer(minLength: 0)
                 score("YOU", status.score.human)
                 Text("/").font(.title3).foregroundStyle(.tertiary)
-                score("PULSE", status.score.pulse)
+                score(session.model.name, status.score.pulse)
                 Spacer(minLength: 0)
                 Button {
                     if canPause { arena.pauseGame() } else { settingsOpen = true }
@@ -67,6 +140,7 @@ struct MatchView: View {
                         Button("Settings") { settingsOpen = true }.frame(minHeight: 44)
                         primary("Resume") { arena.resumeGame() }
                         Button("Restart match") { arena.begin() }.frame(minHeight: 44)
+                        Button("Main menu") { session.leave(.home) }.frame(minHeight: 44)
                     }
                 } else {
                     overlay
@@ -75,28 +149,14 @@ struct MatchView: View {
             .frame(maxWidth: .infinity, maxHeight: .infinity)
         }
         .background(Color.black.ignoresSafeArea())
+        .environment(\.colorScheme, .dark)
+        .foregroundStyle(.white)
+        .dynamicTypeSize(...DynamicTypeSize.large)
         .tint(.white)
         .sheet(isPresented: $settingsOpen) {
             NavigationStack {
-                Form {
-                    Section("Match preferences") {
-                        Toggle("Sound effects", isOn: $session.options.sound)
-                        Toggle("Haptics", isOn: $session.options.haptics)
-                        Toggle("Reduce effects", isOn: $session.options.reduced)
-                        VStack(alignment: .leading, spacing: 1) {
-                            Text("Paddle sensitivity")
-                            Slider(value: $session.options.sensitivity, in: 0.8...1.8, step: 0.1)
-                                .accessibilityLabel("Paddle sensitivity")
-                        }
-                    }
-                    Section("Scoring") { Text(Score.rules) }
-                }
-                .navigationTitle("Settings")
-                .toolbar {
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button("Done") { settingsOpen = false }
-                    }
-                }
+                Settings(session: session, inMatch: true)
+                    .toolbar { Button("Done") { settingsOpen = false } }
             }
         }
         .onChange(of: reduced, initial: true) { _, value in arena.systemReduced = value }
@@ -113,7 +173,8 @@ struct MatchView: View {
             Text(name).font(.system(size: 11, weight: .bold, design: .monospaced)).tracking(1)
             Text(String(value)).font(.system(size: 26, weight: .bold, design: .monospaced))
         }
-        .frame(minWidth: 42)
+        .lineLimit(1).minimumScaleFactor(0.65)
+        .frame(minWidth: 40)
         .accessibilityElement(children: .combine)
     }
 
@@ -121,7 +182,7 @@ struct MatchView: View {
         switch status.phase {
         case .ready:
             panel {
-                Text("PULSE").font(.system(size: 36, weight: .black, design: .rounded)).tracking(4)
+                Text(session.model.name).font(.system(size: 36, weight: .black, design: .rounded)).tracking(4)
                 Text("Drag left or right below midfield. Hit near the paddle ends to aim wider.")
                     .multilineTextAlignment(.center)
                 Text(Score.rules)
@@ -131,21 +192,41 @@ struct MatchView: View {
         case .finished(let winner):
             Color.black.opacity(0.3)
             panel {
-                Text(winner == .human ? "You win" : "PULSE wins").font(.largeTitle.bold())
+                Text(winner == .human ? "You win" : session.model.name + " wins").font(.largeTitle.bold())
                 Text("\(status.score.human)  –  \(status.score.pulse)").font(.title.monospacedDigit())
                 Text("Your returns  \(arena.match.returns)\nLongest rally  \(arena.match.longest)")
                     .multilineTextAlignment(.center).foregroundStyle(.secondary)
+                if session.mode == .story {
+                    if session.reward {
+                        Text("Unlocked · " + session.model.profile.medal).font(.headline)
+                        Text("Log, arena, paddle and trail saved").font(.footnote)
+                    }
+                    if winner == .human, let next = Model(rawValue: session.model.id + 1) {
+                        primary("Continue to " + next.name) { session.leave(.profile(next, .story)) }
+                    }
+                } else { Text("Practice · No campaign changes").font(.footnote) }
                 primary("Retry") { arena.begin() }
+                Button(session.mode == .story ? "Campaign" : "Quick Play") {
+                    session.leave(session.mode == .story ? .stages : .quick)
+                }.frame(minHeight: 40)
+                Button("Main menu") { session.leave(.home) }.frame(minHeight: 40)
             }
         case .point(let side):
-            Text(status.score.isTiebreak ? "TIEBREAK" : (side == .human ? "YOUR POINT" : "PULSE SCORES"))
+            Text(status.score.isTiebreak ? "TIEBREAK" : (side == .human ? "YOUR POINT" : session.model.name + " SCORES"))
                 .font(.headline.monospaced()).tracking(2).padding()
                 .background(.black.opacity(0.86), in: Capsule()).allowsHitTesting(false)
         case .serving where status.score.isTiebreak:
             Text("NEXT POINT WINS").font(.headline.monospaced())
                 .padding().background(.black.opacity(0.86), in: Capsule()).allowsHitTesting(false)
         case .serving, .live:
-            EmptyView()
+            if let effect = status.effect {
+                VStack {
+                    Text("⚠ UNAUTHORIZED  /  " + effect.rawValue.uppercased())
+                        .font(.caption2.bold().monospaced()).foregroundStyle(.orange)
+                        .padding(8).background(.black.opacity(0.92), in: Capsule())
+                    Spacer()
+                }.allowsHitTesting(false)
+            }
         }
     }
 
@@ -173,7 +254,7 @@ struct MatchView: View {
     }
 }
 
-private extension Score {
+extension Score {
     static var rules: String {
         "First to \(target), win by 2.\nAt \(target)–\(target), next point wins."
     }
