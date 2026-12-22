@@ -1,0 +1,30 @@
+name: Verify TestFlight access
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: "TestFlight build number"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  status:
+    if: >-
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      github.repository == 'chadjara/AnomalyAI' && github.event.repository.visibility == 'public' &&
+      !github.event.repository.fork
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    environment: testflight
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Read Apple build and group status
+        env:
+          BUILD_NUMBER: ${{ inputs.build }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_BASE64: ${{ secrets.ASC_KEY_BASE64 }}
+        run: /usr/bin/python3 -I ci/beta_status.py
