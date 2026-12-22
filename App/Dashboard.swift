@@ -1,5 +1,20 @@
 import SwiftUI
 
+extension BallColor {
+    var ink: UIColor {
+        switch self {
+        case .white: return .white
+        case .cyan: return UIColor(red: 0.16, green: 0.88, blue: 1, alpha: 1)
+        case .mint: return UIColor(red: 0.20, green: 1, blue: 0.66, alpha: 1)
+        case .lime: return UIColor(red: 0.66, green: 1, blue: 0.16, alpha: 1)
+        case .yellow: return UIColor(red: 1, green: 0.91, blue: 0.20, alpha: 1)
+        case .coral: return UIColor(red: 1, green: 0.37, blue: 0.38, alpha: 1)
+        case .pink: return UIColor(red: 1, green: 0.38, blue: 0.83, alpha: 1)
+        case .violet: return UIColor(red: 0.72, green: 0.55, blue: 1, alpha: 1)
+        }
+    }
+}
+
 extension Model {
     var ink: UIColor {
         let hex = [0xd6ecff,0x69ffb0,0x689fff,0x74f3ff,0x45dfff,0xbf8bff,

@@ -94,6 +94,7 @@ final class Arena: SKScene {
         addChild(effects)
         human.zPosition = 5
         pulse.zPosition = 5
+        ball.name = "matchBall"
         ball.zPosition = 6
         drawMatch()
     }
@@ -106,6 +107,8 @@ final class Arena: SKScene {
         reaction = Reaction()
         returnedAt = -1
         self.skin = skin
+        ball.color = skin.ballColor.ink
+        ball.colorBlendFactor = skin.ballColor == .white ? 0 : 1
         let stage = skin.court == 0 ? model.id : skin.court
         room.texture = SKTexture(imageNamed: stage == 1 ? "court" : "court\(stage).jpg")
         faces = model == .pulse ? ["normal","happy","blink","oops"].map { SKTexture(imageNamed: "pulse-" + $0) }

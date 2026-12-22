@@ -1698,7 +1698,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.cjaratech.anomalyai";
-				"MARKETING_VERSION" = "0.3.0";
+				"MARKETING_VERSION" = "0.3.1";
 				"CURRENT_PROJECT_VERSION" = 1;
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Anomaly.AI";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = UIInterfaceOrientationPortrait;
@@ -1716,7 +1716,7 @@
 			isa = XCBuildConfiguration;
 			buildSettings = {
 				"PRODUCT_BUNDLE_IDENTIFIER" = "com.cjaratech.anomalyai";
-				"MARKETING_VERSION" = "0.3.0";
+				"MARKETING_VERSION" = "0.3.1";
 				"CURRENT_PROJECT_VERSION" = 1;
 				"INFOPLIST_KEY_CFBundleDisplayName" = "Anomaly.AI";
 				"INFOPLIST_KEY_UISupportedInterfaceOrientations" = UIInterfaceOrientationPortrait;

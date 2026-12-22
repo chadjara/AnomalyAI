@@ -1,6 +1,10 @@
 import Foundation
 
 enum Mode { case story, practice }
+enum BallColor: String, CaseIterable {
+    case white, cyan, mint, lime, yellow, coral, pink, violet
+}
+
 enum SceneID: Equatable {
     case opening, intro(Model), victory(Model), reveal, ending
     var subject: Model? {
@@ -20,6 +24,13 @@ struct Campaign: Codable, Equatable {
     private(set) var victories = 0
     private(set) var bestRally = 0
     var paddle = 0, trail = 0, court = 0
+    // Older campaign.v1 saves have no ball color. An unknown shade should
+    // fall back to white without invalidating the player's unlocks.
+    private var ballShade: String?
+    var ballColor: BallColor {
+        get { ballShade.flatMap(BallColor.init(rawValue:)) ?? .white }
+        set { ballShade = newValue == .white ? nil : newValue.rawValue }
+    }
     var pendingReveal: Bool { cleared == 10 && !revealed }
     var next: Model { Model(rawValue: min(cleared + 1, revealed ? 11 : 10)) ?? .pulse }
     var roster: [Model] { revealed ? Model.allCases : Model.standard }

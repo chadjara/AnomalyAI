@@ -23,5 +23,5 @@ xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Match.xcresult"
 import sys,json
 r=json.load(sys.stdin)
 print(r["result"], "passed:", r["passedTests"], "failed:", r["failedTests"])
-if r["failedTests"] or r["passedTests"] < 24: sys.exit("Incomplete test suite")
+if r["failedTests"] or r["passedTests"] < 26: sys.exit("Incomplete test suite")
 '

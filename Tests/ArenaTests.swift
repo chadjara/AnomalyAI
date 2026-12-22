@@ -102,4 +102,33 @@ extension ArenaTests {
         XCTAssertEqual(calls, 1)
     }
 }
+
+extension ArenaTests {
+    @MainActor
+    func testSelectedBallColorInBothModes() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let session = Session(store: store)
+        session.progress.begin()
+        session.progress.ballColor = .violet
+        let restored = Session(store: store)
+        let ball = try XCTUnwrap(restored.arena.childNode(withName: "matchBall") as? SKSpriteNode)
+        restored.challenge(.trace, .practice)
+        XCTAssertEqual(ball.color, BallColor.violet.ink)
+        XCTAssertEqual(ball.colorBlendFactor, 1)
+        restored.leave(.home)
+        restored.progress.ballColor = .cyan
+        restored.challenge(.pulse, .story)
+        restored.finishFilm()
+        XCTAssertEqual(ball.color, BallColor.cyan.ink)
+        restored.arena.begin()
+        XCTAssertEqual(ball.color, BallColor.cyan.ink)
+        restored.leave(.home)
+        restored.progress.ballColor = .white
+        restored.challenge(.pulse, .practice)
+        XCTAssertEqual(ball.colorBlendFactor, 0)
+        restored.leave(.home)
+    }
+}
 #endif

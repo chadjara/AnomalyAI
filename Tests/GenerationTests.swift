@@ -215,3 +215,31 @@ extension GenerationTests {
         XCTFail("No attack observed")
     }
 }
+
+extension GenerationTests {
+    func testBallColorPreservesLegacyCampaignAndResets() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let legacy = """
+        {"cleared":3,"revealed":false,"flawless":true,"started":true,"victories":4,
+         "bestRally":12,"paddle":2,"trail":1,"court":3}
+        """
+        store.set(Data(legacy.utf8), forKey: "campaign.v1")
+        var campaign = Campaign.load(from: store)
+        XCTAssertEqual(campaign.cleared, 3)
+        XCTAssertEqual(campaign.ballColor, .white)
+        for shade in BallColor.allCases {
+            campaign.ballColor = shade
+            campaign.save(to: store)
+            let restored = Campaign.load(from: store)
+            XCTAssertEqual(restored.ballColor, shade)
+            XCTAssertEqual(restored.trail, 1)
+            XCTAssertEqual(restored.paddle, 2)
+            XCTAssertEqual(restored.court, 3)
+            XCTAssertEqual(restored.bestRally, 12)
+        }
+        campaign.reset(confirmed: true)
+        XCTAssertEqual(campaign.ballColor, .white)
+    }
+}

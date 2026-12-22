@@ -15,15 +15,18 @@ struct Workshop: View {
                                 Circle().fill((Model(rawValue:s.progress.trail)?.tint ?? .white).opacity(Double(i+1)/9))
                                     .frame(width:CGFloat(i+2)*2)
                             }
-                            Circle().fill(.white).frame(width:20)
+                            Image("orb").resizable().frame(width:60,height:60)
+                                .colorMultiply(Color(uiColor: s.progress.ballColor.ink))
+                                .frame(width:20,height:20)
                         }
                         Image("human").resizable().frame(width:125,height:18)
                             .colorMultiply(Model(rawValue:s.progress.paddle)?.tint ?? .white)
                     }
                 }.listRowInsets(EdgeInsets())
             } footer: {
-                Text("Beat each model to earn its palette and arena. Equipment is cosmetic.")
+                Text("All ball colors are available. Beat each model to unlock its paddle, trail and arena.")
             }
+            ballColors
             Picker("Paddle",selection:$s.progress.paddle) {
                 Text("Silver").tag(0)
                 ForEach(choices) { Text($0.name).tag($0.id) }
@@ -37,6 +40,38 @@ struct Workshop: View {
                 ForEach(choices) { Text($0.profile.arena).tag($0.id) }
             }
         }.navigationTitle("Customization")
+    }
+
+    private var ballColors: some View {
+        Section {
+            VStack(spacing: 8) {
+                HStack {
+                    Text("Ball color")
+                    Spacer()
+                    Text(s.progress.ballColor.rawValue.capitalized).foregroundStyle(.secondary)
+                }
+                LazyVGrid(columns: Array(repeating: GridItem(.flexible()), count: 4), spacing: 4) {
+                    ForEach(BallColor.allCases, id: \.self) { shade in
+                        let selected = shade == s.progress.ballColor
+                        Button { s.progress.ballColor = shade } label: {
+                            Circle().fill(Color(uiColor: shade.ink))
+                                .overlay(Circle().stroke(.black.opacity(0.22), lineWidth: 1))
+                                .frame(width: 32, height: 32)
+                                .overlay {
+                                    if selected {
+                                        Image(systemName: "checkmark").font(.headline.bold()).foregroundStyle(.black)
+                                    }
+                                }
+                                .frame(maxWidth: .infinity, minHeight: 44)
+                                .contentShape(Rectangle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(shade.rawValue.capitalized)
+                        .accessibilityAddTraits(selected ? .isSelected : [])
+                    }
+                }
+            }
+        }
     }
 }
 
