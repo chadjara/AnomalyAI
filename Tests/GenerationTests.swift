@@ -126,6 +126,18 @@ extension GenerationTests {
         XCTAssertFalse(saved.voices)
     }
 
+    func testDistrictsFollowChapterOrder() {
+        XCTAssertEqual(SceneID.opening.districtsOpen, 0)
+        for m in Model.standard {
+            XCTAssertEqual(SceneID.intro(m).districtsOpen, m.id - 1)
+            XCTAssertEqual(SceneID.victory(m).districtsOpen, m.id)
+            XCTAssertNotNil(SceneID.victory(m).movie)
+        }
+        for scene in [SceneID.reveal, .intro(.anomaly), .ending] {
+            XCTAssertEqual(scene.districtsOpen, 10)
+        }
+    }
+
     func testRecordingsAndSkip() throws {
         let scenes = [SceneID.opening, .reveal, .ending] + Model.allCases.map(SceneID.intro)
             + Model.standard.map(SceneID.victory)

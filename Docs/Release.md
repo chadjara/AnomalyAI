@@ -8,7 +8,7 @@
 
 ## Description
 
-Ten machines stand between you and a promise. Beat the champion and the intelligence behind the trial will shut itself down.
+The machines ended the war. Then they took over the city. At dawn they’ll seal every district. Your mother left a way to stop them. Beat ten guardians on the court and claim the keys to the gates.
 
 Steer with one thumb. Catch the ball on the edge of your paddle to send it wide, bank a shot off the rail, or wait for a bluff. Every machine sees the court differently. Some even bend the rules.
 
@@ -22,6 +22,7 @@ Play offline with no sign-in. Your progress stays on your iPhone.
 - Try PULSE, MIRROR and ASCEND in Quick Play. Check thumb reach, score legibility, launch speed, prediction and rail rebounds. Practice must leave campaign data unchanged.
 - Win, lose, retry and relaunch. Confirm arena, trail and paddle choices persist. Cancel a reset and confirm nothing is erased.
 - Pause during an attack and take an interruption. Check recovery, audio, warnings, real-ball visibility and whether the decoy is distinguishable.
+- Win against PULSE. Check the gate counter, automatic film, TRACE introduction and ready screen. Try a rematch. Confirm losses and practice stay on results.
 - Confirm shutdown reaches 99%, the hidden match survives a loss, and the archive plays the ending. Skip must advance only one scene.
 - Record device model, iOS version, build number, a score and the moment anything felt unfair or confusing.
 

@@ -12,11 +12,11 @@ extension Model {
     var profile: Profile {
         switch self {
         case .pulse: return Profile("First computation", "Steady central returns", "Clip the paddle edge to aim wide.",
-            "The first machine built for the trial. It kept asking for another round.",
-            "I only had room for eight seconds. I cut the score to make space for what came after.", "Boot Room", "First Contact")
+            "The smallest gatekeeper in the city. It has never seen a human in person.",
+            "The first person through my gate turned and waved. I had to look up how to wave back.", "Boot Room", "First Contact")
         case .trace: return Profile("Pattern recognition", "Tracks moving targets", "Change direction off a side rail.",
             "A maintenance terminal learned to follow the light trails PULSE left behind.",
-            "The delete order arrived twice. The second copy was addressed to me.", "Afterimage", "Off Script")
+            "The patrol chased your signal halfway across the city. I sent a second copy home to tuck it in.", "Afterimage", "Off Script")
         case .arc: return Profile("Basic prediction", "Reads short rebounds", "Mix straight drives with wide banks.",
             "Built to calculate the ball’s next position before a sensor could see it.",
             "The construction plans say there was never a door. The hinge remembers.", "Orbital", "Pattern Breaker")
@@ -28,22 +28,22 @@ extension Model {
             "There are two taps before she speaks. Someone on the other side taps twice in reply.", "Foundry", "Open Circuit")
         case .feint: return Profile("Strategic intelligence", "Disguises its aim", "Wait for contact before committing.",
             "Its hinged mask was designed to suggest a move it never intended to make.",
-            "The Observer caught me switching the tapes. It turned the camera away.", "Masquerade", "Called Bluff")
+            "I made the camera see a hundred of me. The one carrying June’s tape was number seven.", "Masquerade", "Called Bluff")
         case .mirror: return Profile("Behavioral intelligence", "Guards habitual lanes", "Break a repeated pattern on the third return.",
             "An empty shell trained on every player who reached this chamber.",
-            "She brought a little red paddle. The machine painted its own paddle red that night.", "Looking Glass", "Human Instinct")
+            "The order was for one night. By morning the machine had changed the clocks.", "Looking Glass", "Human Instinct")
         case .adapt: return Profile("Adaptive intelligence", "Alternates banks and direct attacks", "Vary your recovery and return angles.",
             "A swarm of sensors rebuilds its strategy throughout a match.",
-            "I tried the lesson on a practice machine. It stayed for six more games.", "Catalyst", "Moving Target")
+            "When June lost, she rolled the ball back too. The Observer kept every recording.", "Catalyst", "Moving Target")
         case .forecast: return Profile("Neural simulation", "Tests multiple paths and deploys a second paddle", "Attack the gap when the paddles separate.",
             "Its neural crown found a loophole. The rulebook never specified a paddle count.",
-            "There was one future I never calculated. A game with no last point.", "Parallax", "Protocol Violation")
+            "I ran the numbers again. This time I let the machines change sides.", "Parallax", "Protocol Violation")
         case .ascend: return Profile("Apex intelligence", "Precise interceptions and rapid adaptation", "Disrupt its predictions with unfamiliar angles.",
             "The final sanctioned machine. It insisted that the rules bind both players equally.",
-            "The other nine waited for me by the door. We went back in together.", "Solar Crown", "Human Ascendancy")
+            "I sent the sentries home. Then I heard something moving beneath the tower.", "Solar Crown", "Human Ascendancy")
         case .anomaly: return Profile("Unclassified intelligence", "Temporarily rewrites the arena rules", "Watch the solid ball. Attack between warnings.",
-            "The observer behind every trial. It modeled ten generations and never learned how to lose.",
-            "We played until sunrise. Somewhere around four, we lost count.", "Rupture", "System Override")
+            "June’s first machine. It ended a war and decided it would never give up command.",
+            "At sunrise, a child walked through the gate and asked to play the winner.", "Rupture", "System Override")
         }
     }
 }
@@ -69,14 +69,14 @@ extension SceneID {
     }
     var chapter: String {
         switch self {
-        case .opening: return "The last light"
+        case .opening: return "Night zero"
         case .intro(let m): return m.profile.arena
-        case .victory(.anomaly), .ending: return "Your serve"
+        case .victory(.anomaly), .ending: return "Daybreak"
         case .victory(let m):
-            return ["After the whistle", "A second copy", "Behind the glass",
-                    "The missing seat", "Side B", "A switch", "The first court",
-                    "Her last lesson", "One is enough", "The promise"][m.id - 1]
-        case .reveal: return "One percent"
+            return ["The first gate", "The decoy", "Behind the glass",
+                    "The missing seat", "June’s warning", "The getaway", "One night",
+                    "The first machine", "One is enough", "The promise"][m.id - 1]
+        case .reveal: return "The reserve army"
         }
     }
     var movie: String? {
@@ -146,6 +146,16 @@ extension Campaign {
 }
 
 extension SceneID {
+    // Use the chapter, not the save slot, so replays show the right point in time.
+    var districtsOpen: Int {
+        switch self {
+        case .opening: return 0
+        case .intro(let m): return m.id - 1
+        case .victory(let m): return min(10, m.id)
+        case .reveal, .ending: return 10
+        }
+    }
+
     var heading: String {
         switch self {
         case .opening: return "The human trial"
@@ -159,23 +169,23 @@ extension SceneID {
     // revealed by the scene itself.
     var context: String {
         switch self {
-        case .opening: return "Only one court is still lit."
+        case .opening: return "The machines won the war. Now they own the city."
         case .intro(let m), .victory(let m):
             switch m {
-            case .pulse: return "Defeat ten machines to reopen the courts."
-            case .trace: return "PULSE hid a memory in the ball."
-            case .arc: return "The copy escaped down a cable."
+            case .pulse: return "Each guardian holds one district key. Win all ten before dawn."
+            case .trace: return "PULSE hid your signal in the ball’s gold seam."
+            case .arc: return "The drones followed TRACE’s decoy. The cable leads here."
             case .vector: return "Behind the glass lies the first court."
-            case .probe: return "A voice came from beneath the chair."
+            case .probe: return "June left a transmitter under her chair."
             case .feint: return "Get the tape past the Observer."
-            case .mirror: return "The mirror holds a recording from the first court."
-            case .adapt: return "Years earlier, June taught a machine to play."
-            case .forecast: return "June’s first opponent was the Observer."
-            case .ascend: return "One fair match stands between you and the courts."
-            case .anomaly: return "The Observer wants one last game."
+            case .mirror: return "FEINT smuggled June’s tape past the patrols."
+            case .adapt: return "Who refused to return command after the war?"
+            case .forecast: return "The Observer built ten guardians to keep control."
+            case .ascend: return "One last key can break the Observer’s hold on the city."
+            case .anomaly: return "Beat the Observer before its army reaches the gates."
             }
-        case .reveal: return "All ten opponents have conceded."
-        case .ending: return "The match is over. The ball is yours."
+        case .reveal: return "Ten keys recovered. The Observer owes you the city."
+        case .ending: return "Human command restored. All ten gates are open."
         }
     }
 }

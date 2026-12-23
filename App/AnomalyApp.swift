@@ -22,6 +22,12 @@ final class Session: ObservableObject {
     private(set) var model = Model.pulse
     private(set) var mode = Mode.story
     private(set) var reward = false
+    struct Victory {
+        let opponent: Model
+        let score: Score
+        let returns, longest: Int
+    }
+    private(set) var lastVictory: Victory?
     private var replay = false
     private var queue: [SceneID] = []
     private(set) var reelPosition: String?
@@ -57,13 +63,22 @@ final class Session: ObservableObject {
         arena.onChange = { [weak self] status in
             guard let self else { return }
             let finished = self.status.score.winner == nil && status.score.winner != nil
-            if status.phase == .serving && status.score == Score() { self.reward = false }
+            if status.phase == .serving && status.score == Score() {
+                self.reward = false
+                self.lastVictory = nil
+            }
             self.status = status
             if finished {
                 self.reward = self.progress.record(self.model, mode: self.mode, score: status.score,
                                                    longest: self.arena.match.longest)
                 if self.mode == .story && status.score.winner == .human {
-                    self.film = self.model == .anomaly ? .ending : .victory(self.model)
+                    if self.model == .anomaly {
+                        self.film = .ending
+                    } else {
+                        self.lastVictory = Victory(opponent: self.model, score: status.score,
+                                                   returns: self.arena.match.returns, longest: self.arena.match.longest)
+                        self.film = .victory(self.model)
+                    }
                 }
             }
         }
@@ -91,6 +106,12 @@ final class Session: ObservableObject {
         arena.begin()
     }
 
+    func retryPrevious() {
+        guard let lastVictory, status.phase == .ready else { return }
+        model = lastVictory.opponent
+        play()
+    }
+
     func watch(_ scene: SceneID) { replay = true; film = scene }
 
     func finishFilm() {
@@ -109,17 +130,30 @@ final class Session: ObservableObject {
         case .opening:
             progress.begin()
             page = .profile(.pulse, .story)
-        case .intro: play()
-        case .victory(.ascend) where progress.pendingReveal: film = .reveal
+        case .victory(.ascend):
+            film = .reveal
+        case .victory(let rival):
+            if let next = Model(rawValue: rival.id + 1), progress.permits(next, mode: .story) {
+                film = .intro(next)
+            }
         case .reveal:
             progress.reveal()
-            if page != .match { page = .profile(.anomaly, .story) }
-        default: break
+            if page == .match { film = .intro(.anomaly) }
+            else { page = .profile(.anomaly, .story) }
+        case .intro(let next):
+            guard progress.permits(next, mode: .story) else { return }
+            model = next
+            if lastVictory != nil {
+                // A movie can end while the player is away. Wait for a deliberate serve.
+                arena.configure(next, skin: progress)
+            } else { play() }
+        case .ending: break
         }
     }
 
     func leave(_ destination: Page) {
         arena.stop()
+        lastVictory = nil
         page = destination
     }
 }
@@ -210,12 +244,22 @@ struct MatchView: View {
         switch status.phase {
         case .ready:
             panel {
-                Text(session.model.name).font(.system(size: 36, weight: .black, design: .rounded)).tracking(4)
-                Text("Drag left or right below midfield. Hit near the paddle ends to aim wider.")
-                    .multilineTextAlignment(.center)
-                Text(Score.rules)
-                    .foregroundStyle(.secondary).multilineTextAlignment(.center)
+                if let win = session.lastVictory {
+                    Text("You beat \(win.opponent.name)   \(win.score.human)–\(win.score.pulse)")
+                        .font(.headline).foregroundStyle(win.opponent.tint)
+                    Text("\(win.returns) returns   ·   Longest rally \(win.longest)")
+                        .font(.footnote.monospacedDigit()).foregroundStyle(.secondary)
+                    if session.reward { Text("Unlocked · " + win.opponent.profile.medal).font(.subheadline.bold()) }
+                    Divider()
+                }
+                Text(session.model.name).font(.system(size: 34, weight: .black, design: .rounded))
+                    .tracking(3).foregroundStyle(session.model.tint)
+                Text(session.model.profile.weakness).multilineTextAlignment(.center)
                 primary("Start match") { arena.begin() }
+                if let win = session.lastVictory {
+                    Button("Rematch " + win.opponent.name) { session.retryPrevious() }.frame(minHeight: 44)
+                }
+                Button("Campaign") { session.leave(.stages) }.frame(minHeight: 44)
             }
         case .finished(let winner):
             Color.black.opacity(0.3)
@@ -230,9 +274,6 @@ struct MatchView: View {
                     if session.reward {
                         Text("Unlocked · " + session.model.profile.medal).font(.headline)
                         Text("Log, arena, paddle and trail saved").font(.footnote)
-                    }
-                    if winner == .human, let next = Model(rawValue: session.model.id + 1) {
-                        primary("Continue to " + next.name) { session.leave(.profile(next, .story)) }
                     }
                 } else { Text("Practice · No campaign changes").font(.footnote) }
                 primary("Retry") { arena.begin() }

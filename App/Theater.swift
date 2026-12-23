@@ -116,7 +116,7 @@ final class Projector: ObservableObject {
     @StateObject private var projector: Projector
     @Environment(\.scenePhase) private var phase
     @Environment(\.accessibilityReduceMotion) private var reduce
-    private var quiet: Bool { options.quietVisuals || reduce }
+    private var quiet: Bool { options.motion || options.reduced || reduce }
     private var timeline: Timeline { projector.track }
     private var subject: Model? {
         if scene == .opening && timeline.index >= 3 { return .pulse }
@@ -137,9 +137,27 @@ final class Projector: ObservableObject {
 
     private func skip() { projector.skip(finish) }
 
+    private var districts: some View {
+        VStack(spacing: 6) {
+            HStack {
+                Text("DISTRICTS OPEN")
+                Spacer()
+                Text("\(scene.districtsOpen) / 10")
+            }.font(.caption.bold().monospaced())
+            HStack(spacing: 5) {
+                ForEach(0..<10, id: \.self) { index in
+                    Capsule().fill(index < scene.districtsOpen ? Color.yellow : Color.white.opacity(0.24))
+                        .frame(height: 4)
+                }
+            }
+        }
+        .padding(.horizontal, 22)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(scene.districtsOpen) of 10 districts open")
+    }
+
     @ViewBuilder private var picture: some View {
-        if let player = projector.player, !quiet, timeline.movieReady,
-           !(scene == .opening && timeline.index >= 3) {
+        if let player = projector.player, !quiet, timeline.movieReady {
             Screen(player: player).aspectRatio(16/9, contentMode: .fit)
                 .allowsHitTesting(false)
         } else if let m = subject {
@@ -176,8 +194,9 @@ final class Projector: ObservableObject {
                         Text(scene.chapter).font(.title2.bold())
                         Text(scene.context).font(.subheadline).foregroundStyle(.secondary)
                     }.multilineTextAlignment(.center).padding(.horizontal)
+                    districts
                     if scene == .reveal {
-                        Text("SHUTDOWN   \(min(99, Int(timeline.elapsed * 33)))%")
+                        Text(timeline.movieReady ? "OVERRIDE   /   99%" : "SHUTDOWN   \(min(99, Int(timeline.elapsed * 33)))%")
                             .font(.title2.bold().monospaced()).foregroundStyle(Color.orange)
                     }
                     Button(action: skip) {

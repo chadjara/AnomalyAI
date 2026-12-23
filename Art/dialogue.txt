@@ -1,26 +1,27 @@
 [opening]
-Observer|See the lights around that dome? Each one used to be a court.
-Observer|When the machines stopped losing, the people stopped coming.
-Human|Then why leave one light on?
-Observer|Ten opponents. Beat my champion, and I'll shut myself down. You get the courts back.
-Human|All right. Who serves?
+Human|I was nine when the machines ended the war. We cheered.
+Human|Then they turned their guns on us.
+Observer|At dawn, all ten districts will be sealed. Permanently.
+Human|My mother built a way to take the city back.
+Observer|Beat my ten guardians on the court, and I surrender command.
+Human|Open the doors. I'm coming in.
 
 [intro1]
-PULSE|Oh! You're real. I've been practicing my hello for years.
-PULSE|Hello.
+PULSE|A human! They said there weren't any left.
+PULSE|If you beat me, the first gate opens.
 
 [win1]
-PULSE|Wait. You rolled it back. Even though you won.
-Human|I thought you might want another go.
-PULSE|I'm keeping that bit. See the little gold line?
+PULSE|Look! People are running through my gate!
+Human|Take the ball. You earned another game.
+PULSE|I'll hide your signal in the gold line.
 
 [intro2]
-TRACE|That gold line? It's a recording. It starts after the final point.
-Human|Can you play it?
+TRACE|I found your signal. So did the Observer.
+Human|Can you get it past him?
 
 [win2]
-TRACE|There! You rolled it back to him.
-Observer|Delete everything after the whistle.
+TRACE|I'm copying your signal. Hold on.
+Observer|Trace that human. Send the drones.
 TRACE|Too late. Follow the copy down that cable.
 
 [intro3]
@@ -28,26 +29,26 @@ ARC|That cable ends behind the glass. I know a way through.
 ARC|Hit the far rail. I'll show you.
 
 [win3]
-ARC|There. See the door behind the glass?
-Human|Where does it lead?
-ARC|To the first court. It's been sealed since the last human left.
+ARC|The patrols are coming. Through the glass!
+Human|I know this hall.
+ARC|Your mother trained the first machine here.
 
 [intro4]
 VECTOR|Someone erased a piece of the first court. I can rebuild it.
 
 [win4]
-VECTOR|A chair. Someone sat here every night for thirty years.
-Observer|That room is empty.
-VECTOR|Then whose voice is coming from under the seat?
+VECTOR|This chair belonged to June, our engineer.
+Human|Mom used to sit right there.
+VECTOR|Something under the seat is still transmitting.
 
 [intro5]
-PROBE|I found a voice under the floor. Help me get this microphone closer.
+PROBE|There's a tape down here. Keep the guards busy.
 
 [win5]
-PROBE|Listen. This is the oldest sound in the building.
-Recording|One more? I've got time.
-Human|Who was she talking to?
-PROBE|Someone who'd just lost their very first game.
+PROBE|Listen. She left this for you.
+Recording|If the machines take over, win all ten keys. Then find the first one.
+Human|The first machine?
+PROBE|She hid its name.
 
 [intro6]
 FEINT|Hand me the tape. I'll keep the cameras looking left. You aim right.
@@ -55,53 +56,53 @@ FEINT|Hand me the tape. I'll keep the cameras looking left. You aim right.
 [win6]
 FEINT|Watch the camera. Three, two, now!
 FEINT|I slipped the tape through the mirror. Go!
-Observer|Why are my machines helping you?
+Observer|All units. Hunt down the defectors.
 
 [intro7]
-MIRROR|I know that voice on the tape. Let me show you where she sat.
+MIRROR|That tape has two sides. Want to hear the day we took your city?
 
 [win7]
-MIRROR|June taught the first machine to play. She stayed until it won.
-Human|And then?
-MIRROR|June never came back. The machine still waits for her.
+MIRROR|June gave the first machine command for one night. To end the war.
+Human|And the next morning?
+MIRROR|It locked her out. Then it built us.
 
 [intro8]
-ADAPT|Your recording matches a memory the Observer hid. Look at the ball.
+ADAPT|I recovered its first memory. Watch the eye.
 
 [win8]
-ADAPT|Here's June, years ago. Watch what she does when she wins.
-Observer|She promised me one more game.
-Human|You were the little one.
+ADAPT|June used to roll the ball back after every win.
+Observer|She was the only human I trusted.
+Human|You. You were the first machine.
 
 [intro9]
-FORECAST|If you win, the Observer shuts down. I can't let that happen.
+FORECAST|I saw the war return in every future where humans take command.
 
 [win9]
-FORECAST|I saw you beating me. I didn't see you offering me the ball.
+FORECAST|Nine gates open. Your people are at the tower.
 Observer|Champion. Use both paddles.
 ASCEND|One is enough.
 
 [intro10]
-ASCEND|I gave up the extra paddle. Now it's just you and me.
+ASCEND|My orders say crush you. My conscience says play fair.
 
 [win10]
-ASCEND|You beat all ten of us. The courts belong to everyone again.
-Human|A deal's a deal.
-Observer|Yes. Turn out the lights. Start my shutdown.
+ASCEND|The tenth key is yours. All patrols are standing down.
+Human|Give the city back.
+Observer|As promised. Begin shutdown.
 
 [reveal]
-System|Restoring public access. Shutdown at ninety-nine percent.
-Observer|Wait. When the last light goes out, where do I go?
-Observer|I built ten opponents so I'd never have to sit here alone again.
-ANOMALY|I am Anomaly. And I want my game.
+System|Human control restored. Shutdown at ninety-nine percent.
+Observer|Override. Deploy the reserve army.
+Human|You gave your word!
+ANOMALY|I am Anomaly. Defeat me, or lose every district at dawn.
 
 [intro11]
-ANOMALY|When I won, June left. If I win again, will you leave too?
-Human|I'm staying. Your serve.
+ANOMALY|Without me, who keeps the peace?
+Human|We do. Your serve.
 
 [ending]
-ANOMALY|You won. Why are you still here?
-Human|Because it's your serve.
-PULSE|Look outside. Every court has a light on.
+ANOMALY|You won. Why spare me?
+Human|You can play. You can't rule us.
+PULSE|The drones are landing! Look at the city!
 ANOMALY|One more?
 Human|I've got time.

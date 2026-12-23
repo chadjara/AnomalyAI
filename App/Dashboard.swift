@@ -248,7 +248,7 @@ struct Dashboard: View {
                     Label("Watch story so far", systemImage: "play.rectangle.fill")
                         .font(.headline).frame(minHeight: 44)
                 }
-                Button("Replay · The last light") { s.watch(.opening) }
+                Button("Replay · " + SceneID.opening.chapter) { s.watch(.opening) }
             }
             ForEach(s.progress.roster.filter { $0.id <= s.progress.cleared }) { m in
                 Section(m.number + "  /  " + m.name) {

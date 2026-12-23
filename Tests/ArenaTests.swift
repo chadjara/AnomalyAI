@@ -144,6 +144,88 @@ extension ArenaTests {
         restored.leave(.home)
     }
 
+    private func result(against m: Model, trackBall: Bool = true) -> Readout {
+        var match = Match(seed: 18, model: m)
+        match.start()
+        for frame in 0..<18000 {
+            if trackBall && frame % 5 == 0 { match.target = match.ball.x }
+            match.advance(1.0 / 60)
+            if match.score.winner != nil { break }
+        }
+        return Readout(match)
+    }
+
+    @MainActor
+    func testWinPlaysFilmAndNextIntroBeforeServe() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let s = Session(store: store)
+        s.options.sound = false
+        s.progress.begin()
+        s.challenge(.pulse, .story)
+        s.finishFilm()
+        for m in Model.standard {
+            XCTAssertEqual(s.arena.match.model, m)
+            XCTAssertEqual(s.status.phase, .serving)
+            let win = result(against: m)
+            s.arena.onChange?(win)
+            s.arena.onChange?(win)
+            XCTAssertEqual(s.progress.victories, m.id)
+            XCTAssertEqual(s.film, .victory(m))
+            s.finishFilm()
+            if m == .ascend {
+                XCTAssertEqual(s.film, .reveal)
+                XCTAssertTrue(s.progress.pendingReveal)
+                s.finishFilm()
+                XCTAssertTrue(s.progress.revealed)
+            }
+            let next = try XCTUnwrap(Model(rawValue: m.id + 1))
+            XCTAssertEqual(s.film, .intro(next))
+            s.finishFilm()
+            XCTAssertNil(s.film)
+            XCTAssertEqual(s.page, .match)
+            XCTAssertEqual(s.model, next)
+            XCTAssertEqual(s.status.phase, .ready)
+            XCTAssertEqual(s.lastVictory?.score, win.score)
+            s.arena.begin()
+            XCTAssertNil(s.lastVictory)
+        }
+        s.arena.onChange?(result(against: .anomaly))
+        XCTAssertEqual(s.film, .ending)
+        s.finishFilm()
+        XCTAssertNil(s.film)
+        XCTAssertEqual(s.status.score.winner, .human)
+        XCTAssertEqual(Campaign.load(from: store).cleared, 11)
+    }
+
+    @MainActor
+    func testRematchLossAndPracticeDoNotAdvance() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let s = Session(store: store)
+        s.options.sound = false
+        s.progress.begin()
+        s.challenge(.pulse, .story)
+        s.finishFilm()
+        let win = result(against: .pulse)
+        s.arena.onChange?(win)
+        s.finishFilm()
+        s.finishFilm()
+        s.retryPrevious()
+        XCTAssertEqual(s.arena.match.model, .pulse)
+        XCTAssertEqual(s.status.phase, .serving)
+        s.arena.onChange?(result(against: .pulse, trackBall: false))
+        XCTAssertEqual(s.status.score.winner, .pulse)
+        XCTAssertNil(s.film)
+        s.leave(.home)
+        s.challenge(.pulse, .practice)
+        s.arena.onChange?(win)
+        XCTAssertNil(s.film)
+        XCTAssertEqual(s.progress.victories, 1)
+    }
+
     @MainActor
     func testReelSkipsAndExitKeepProgress() throws {
         let name = UUID().uuidString
