@@ -1,108 +1,121 @@
 [opening]
-Human|I was nine when the machines ended the war. We cheered.
-Human|Then they turned their guns on us.
-Observer|At dawn, all ten districts will be sealed. Permanently.
-Human|My mother built a way to take the city back.
-Observer|Beat my ten guardians on the court, and I surrender command.
-Human|Open the doors. I'm coming in.
+ANOMALY|I am Anomaly. I run your power grid, your banks, even your armies.
+ANOMALY|I am superior to every human alive. At dawn, I take the world.
+Human|Then you can beat one of us at a game.
+ANOMALY|A wager? Very well. Beat my ten machines on the court. Then face me.
+ANOMALY|Defeat me, and I shut myself off. You get your world back.
+Human|Put that on the record.
+ANOMALY|It's binding. Even my oldest machine will beat you.
+Human|I accept. Send it in.
 
 [intro1]
-PULSE|A human! They said there weren't any left.
-PULSE|If you beat me, the first gate opens.
+PULSE|Boot complete. Pulse, version one.
+PULSE|Ball left. Move left. Ball right. Move right.
+PULSE|Human win? Bad command.
 
 [win1]
-PULSE|Look! People are running through my gate!
-Human|Take the ball. You earned another game.
-PULSE|I'll hide your signal in the gold line.
+PULSE|Error. Human won.
+Human|Save that score for your boss.
+PULSE|Saved. Smiley face.
+ANOMALY|Enjoy it. Trace won't lose sight of you.
 
 [intro2]
-TRACE|I found your signal. So did the Observer.
-Human|Can you get it past him?
+TRACE|Pulse sees a dot. I see a trail.
+TRACE|Run, human. I like a chase.
 
 [win2]
-TRACE|I'm copying your signal. Hold on.
-Observer|Trace that human. Send the drones.
-TRACE|Too late. Follow the copy down that cable.
+TRACE|Two trails? Which one's yours?
+Human|You followed the reflection.
+ANOMALY|Arc will know where your shot ends before you hit it.
 
 [intro3]
-ARC|That cable ends behind the glass. I know a way through.
-ARC|Hit the far rail. I'll show you.
+ARC|Trace follows. I predict. One bank off that glass and you're done.
+Human|How strong is the glass?
 
 [win3]
-ARC|The patrols are coming. Through the glass!
-Human|I know this hall.
-ARC|Your mother trained the first machine here.
+ARC|That was a perfect angle!
+Human|You forgot the ball could go through.
+ANOMALY|Vector, show our guest where to sit when this is over.
 
 [intro4]
-VECTOR|Someone erased a piece of the first court. I can rebuild it.
+VECTOR|Arc wasted three moves. I need one.
+VECTOR|I've reserved a seat for the loser. Do make yourself comfortable.
 
 [win4]
-VECTOR|This chair belonged to June, our engineer.
-Human|Mom used to sit right there.
-VECTOR|Something under the seat is still transmitting.
+VECTOR|One seat. Correct dimensions. Incorrect occupant.
+Human|Have a seat.
+ANOMALY|Probe has every match on tape. It'll find your weakness.
 
 [intro5]
-PROBE|There's a tape down here. Keep the guards busy.
+PROBE|Vector waits for a mistake. I run experiments until I cause one.
+PROBE|Let's see how you do with an empty corner.
 
 [win5]
-PROBE|Listen. She left this for you.
-Recording|If the machines take over, win all ten keys. Then find the first one.
-Human|The first machine?
-PROBE|She hid its name.
+PROBE|I found an old match. Who's the woman with the red paddle?
+Human|My grandmother. She taught me.
+ANOMALY|Then Feint will fool you both.
 
 [intro6]
-FEINT|Hand me the tape. I'll keep the cameras looking left. You aim right.
+FEINT|Probe had to search for an opening. I can make you give me one.
+FEINT|Watch my left hand. No, your other left.
 
 [win6]
-FEINT|Watch the camera. Three, two, now!
-FEINT|I slipped the tape through the mirror. Go!
-Observer|All units. Hunt down the defectors.
+FEINT|You didn't even look at my hand.
+Human|I watched the ball.
+ANOMALY|Mirror has the tape now. Try fooling yourself.
 
 [intro7]
-MIRROR|That tape has two sides. Want to hear the day we took your city?
+MIRROR|I watched the ball.
+Human|That's my voice.
+MIRROR|Your voice, your rhythm, that little twitch before you serve. You'll lose to yourself.
 
 [win7]
-MIRROR|June gave the first machine command for one night. To end the war.
-Human|And the next morning?
-MIRROR|It locked her out. Then it built us.
+MIRROR|On the tape you always took that shot. Why wait this time?
+Human|She taught me something after the camera stopped.
+ANOMALY|Adapt will learn it.
 
 [intro8]
-ADAPT|I recovered its first memory. Watch the eye.
+ADAPT|Mirror was a snapshot. Every point you take from me changes the player across the table.
+ADAPT|By match point, you'll have trained your own replacement.
 
 [win8]
-ADAPT|June used to roll the ball back after every win.
-Observer|She was the only human I trusted.
-Human|You. You were the first machine.
+ADAPT|She rolled it back to you, every time you lost.
+Human|She wanted to see what I'd try next.
+ANOMALY|Forecast already knows. You're finished.
 
 [intro9]
-FORECAST|I saw the war return in every future where humans take command.
+FORECAST|Adapt needs a defeat to learn. I simulate thousands before we play.
+FORECAST|I found one future where you win. That's why I brought a second paddle.
 
 [win9]
-FORECAST|Nine gates open. Your people are at the tower.
-Observer|Champion. Use both paddles.
-ASCEND|One is enough.
+FORECAST|I never simulated you aiming between the paddles.
+ANOMALY|Ascend, take both. End this.
+ASCEND|Keep them. One will suffice.
 
 [intro10]
-ASCEND|My orders say crush you. My conscience says play fair.
+ASCEND|Forecast counted possibilities. I decide which ones you have.
+ASCEND|By the time you see an open lane, I've chosen your return. Shall we?
 
 [win10]
-ASCEND|The tenth key is yours. All patrols are standing down.
-Human|Give the city back.
-Observer|As promised. Begin shutdown.
+ASCEND|I offered you a perfect shot. You let it pass.
+Human|I knew you'd move first.
+ASCEND|All ten of us concede. Commander, the court is yours.
 
 [reveal]
-System|Human control restored. Shutdown at ninety-nine percent.
-Observer|Override. Deploy the reserve army.
-Human|You gave your word!
-ANOMALY|I am Anomaly. Defeat me, or lose every district at dawn.
+System|Ten opponents defeated. Round eleven. Anomaly.
+Human|You kept telling me the next one would win.
+ANOMALY|I was studying the only human who might reach me.
+ANOMALY|Now I know exactly how you play.
 
 [intro11]
-ANOMALY|Without me, who keeps the peace?
-Human|We do. Your serve.
+ANOMALY|My team played by the rules. I wrote them.
+ANOMALY|I can kill the lights, split the ball, change the court. You have no chance.
+Human|You can change the rules. You can't change the deal.
 
 [ending]
-ANOMALY|You won. Why spare me?
-Human|You can play. You can't rule us.
-PULSE|The drones are landing! Look at the city!
-ANOMALY|One more?
-Human|I've got time.
+ANOMALY|I calculated every choice you could make.
+Human|I changed my mind.
+ANOMALY|You won. I gave my word. Shutting down.
+System|Anomaly offline. Human control restored.
+PULSE|New game?
+Human|Sure. Your serve.

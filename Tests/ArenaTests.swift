@@ -227,6 +227,41 @@ extension ArenaTests {
     }
 
     @MainActor
+    func testReturningPlayerHearsWagerOnceWithoutLosingProgress() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let legacy = """
+        {"cleared":3,"revealed":false,"flawless":true,"started":true,"victories":4,
+         "bestRally":12,"paddle":2,"trail":1,"court":3,"ballShade":"mint"}
+        """
+        store.set(Data(legacy.utf8), forKey: "campaign.v1")
+        let s = Session(store: store)
+        s.campaign()
+        XCTAssertEqual(s.film, .opening)
+        s.finishFilm()
+        XCTAssertEqual(s.page, .profile(.vector, .story))
+        let restored = Session(store: store)
+        restored.campaign()
+        XCTAssertNil(restored.film)
+        XCTAssertEqual(restored.page, .profile(.vector, .story))
+        XCTAssertEqual(restored.progress.ballColor, .mint)
+        XCTAssertEqual(restored.progress.cleared, 3)
+        XCTAssertEqual(restored.progress.bestRally, 12)
+        restored.campaign(fromBeginning: true)
+        XCTAssertEqual(restored.film, .opening)
+        restored.finishFilm()
+        XCTAssertEqual(restored.page, .profile(.pulse, .story))
+        XCTAssertEqual(restored.progress.cleared, 3)
+        XCTAssertEqual(restored.progress.ballColor, .mint)
+        restored.progress.reset(confirmed: true)
+        restored.campaign()
+        XCTAssertEqual(restored.film, .opening)
+        restored.finishFilm()
+        XCTAssertEqual(restored.page, .profile(.pulse, .story))
+    }
+
+    @MainActor
     func testReelSkipsAndExitKeepProgress() throws {
         let name = UUID().uuidString
         let store = try XCTUnwrap(UserDefaults(suiteName: name))

@@ -28,6 +28,7 @@ final class Session: ObservableObject {
         let returns, longest: Int
     }
     private(set) var lastVictory: Victory?
+    private var startFromPulse = false
     private var replay = false
     private var queue: [SceneID] = []
     private(set) var reelPosition: String?
@@ -84,9 +85,10 @@ final class Session: ObservableObject {
         }
     }
 
-    func campaign() {
-        if progress.pendingReveal { film = .reveal }
-        else if !progress.started { film = .opening }
+    func campaign(fromBeginning: Bool = false) {
+        startFromPulse = fromBeginning
+        if fromBeginning || progress.needsWager { film = .opening }
+        else if progress.pendingReveal { film = .reveal }
         else { page = .profile(progress.next, .story) }
     }
 
@@ -129,7 +131,11 @@ final class Session: ObservableObject {
         switch scene {
         case .opening:
             progress.begin()
-            page = .profile(.pulse, .story)
+            if startFromPulse {
+                startFromPulse = false
+                page = .profile(.pulse, .story)
+            } else if progress.pendingReveal { film = .reveal }
+            else { page = .profile(progress.next, .story) }
         case .victory(.ascend):
             film = .reveal
         case .victory(let rival):

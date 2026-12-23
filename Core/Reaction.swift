@@ -8,17 +8,17 @@ extension Model {
     func response(_ mood: Mood) -> String {
         let lines: [String]
         switch self {
-        case .pulse: lines = ["I did it!", "Whoa!", "Trying again.", "Nice save!", "Last one!", "Another go?", "Teach me?", "Oh! Hi again!"]
-        case .trace: lines = ["Found you.", "Lost the trail.", "Look closer.", "Sharp turn!", "One line.", "Full circle.", "A new path.", "I see you."]
-        case .arc: lines = ["Right on cue.", "That angle!", "Recalculating.", "Great bank!", "One bounce.", "Called it!", "Missed a turn.", "Mind the orbit!"]
-        case .vector: lines = ["Efficient.", "Impossible.", "No more gaps.", "Elegant.", "Stay precise.", "Optimal.", "A better way.", "Contact noted."]
-        case .probe: lines = ["Got one!", "Oh dear.", "New target.", "How did you?", "Deep breath.", "It worked!", "More data?", "That tickles!"]
+        case .pulse: lines = ["Point saved.", "Error!", "Retry.", "Valid input.", "Last bit.", "Game over.", "Divide by zero.", "Ready."]
+        case .trace: lines = ["Caught you!", "Lost you!", "On your trail.", "Slippery!", "No escape.", "End of trail.", "You got away.", "Found you."]
+        case .arc: lines = ["As plotted.", "Wrong angle!", "Recalculating.", "Great bank!", "One bounce.", "Called it!", "Off the chart.", "Mind the orbit!"]
+        case .vector: lines = ["Efficient.", "Wasteful.", "Correcting.", "Elegant.", "One move.", "Optimal.", "My seat, then.", "Be brief."]
+        case .probe: lines = ["Confirmed!", "Curious.", "Next test.", "Fascinating.", "Final test.", "Case closed.", "Inconclusive.", "A volunteer!"]
         case .feint: lines = ["Fooled you.", "I meant that.", "Watch left.", "You saw it!", "No tricks.", "Fell for it.", "Fair enough.", "Made you look!"]
         case .mirror: lines = ["Look familiar?", "That was new.", "My turn.", "Show me again.", "Even now.", "Just like you.", "All your own.", "Tap, tap."]
-        case .adapt: lines = ["That works.", "A flaw!", "Changing up.", "I'll keep that.", "Final draft.", "It holds.", "I can learn.", "New input!"]
-        case .forecast: lines = ["As foreseen.", "I missed that.", "Plans change.", "A new future!", "Too close.", "As expected.", "I was wrong.", "Saw that coming."]
-        case .ascend: lines = ["Well fought.", "Beautiful.", "Steady now.", "Brilliant!", "Make it count.", "My thanks.", "Your court.", "I salute you."]
-        case .anomaly: lines = ["Still here.", "Wait!", "I need this.", "Just like her.", "Don't leave.", "Stay a while?", "Is it over?", "Still with me?"]
+        case .adapt: lines = ["That works.", "A flaw!", "Changing up.", "I'll keep that.", "Final draft.", "Lesson learned.", "Still learning.", "New input!"]
+        case .forecast: lines = ["As foreseen.", "Unlikely!", "Plans change.", "An outlier!", "Too close.", "As expected.", "I was wrong.", "Saw that coming."]
+        case .ascend: lines = ["By design.", "A surprise.", "Steady now.", "Well played.", "Make it count.", "As I intended.", "I concede.", "You may begin."]
+        case .anomaly: lines = ["Kneel.", "Impossible!", "My rules.", "Clever human.", "I cannot lose.", "The world is mine.", "I gave my word.", "You dare?"]
         }
         return lines[mood.rawValue]
     }

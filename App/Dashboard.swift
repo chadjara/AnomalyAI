@@ -63,6 +63,18 @@ struct Dashboard: View {
     @Environment(\.accessibilityReduceMotion) private var reduce
     private var quiet: Bool { reduce || s.options.motion || s.options.reduced }
     private var current: Model { s.progress.next }
+    private var campaignLabel: String {
+        if !s.progress.started { return "Start campaign" }
+        if s.progress.needsWager { return "Hear the new wager" }
+        return s.progress.pendingReveal ? "Meet the commander" : "Continue campaign"
+    }
+
+    private func challengeLabel(_ rival: Model, _ mode: Mode) -> String {
+        if mode == .practice { return "Practice · " + rival.name }
+        if !s.progress.started { return "Hear the wager" }
+        if rival == .pulse && s.progress.cleared == 0 { return "Accept challenge · PULSE" }
+        return "Challenge " + rival.name
+    }
     private var preference: ColorScheme? {
         switch s.options.appearance { case .device: return nil; case .dark: return .dark; case .light: return .light }
     }
@@ -126,7 +138,7 @@ struct Dashboard: View {
                     VStack(spacing: 3) {
                         Text("ANOMALY.AI").font(.system(size: 44,weight:.black,design:.rounded))
                             .tracking(-1).lineLimit(1).minimumScaleFactor(0.72)
-                        Text("Intelligence isn’t everything.").foregroundStyle(.secondary)
+                        Text("Ten rivals. One commander. Your world.").foregroundStyle(.secondary)
                     }
                     ZStack(alignment:.bottomLeading) {
                         Color(red:0.032,green:0.046,blue:0.08)
@@ -134,13 +146,13 @@ struct Dashboard: View {
                         HStack {
                             Text("MODEL " + current.number + "   /   " + current.name).tracking(1)
                             Spacer()
-                            Text("\(min(10,s.progress.cleared)) / 10").monospacedDigit()
+                            Text("\(s.progress.cleared) / \(Model.allCases.count)").monospacedDigit()
                         }.font(.caption.bold().monospaced()).foregroundStyle(current.tint).padding(16)
                     }
                     .frame(height:max(190,min(330,geo.size.height-438)))
                     .clipShape(RoundedRectangle(cornerRadius:26))
                     .overlay(RoundedRectangle(cornerRadius:26).stroke(current.tint.opacity(0.45)))
-                    launch(s.progress.pendingReveal ? "Resume shutdown" : s.progress.started ? "Continue campaign" : "Start campaign", current) { s.campaign() }
+                    launch(campaignLabel, current) { s.campaign() }
                     LazyVGrid(columns:[GridItem(.flexible()),GridItem(.flexible())],spacing:10) {
                         tile("Quick Play","bolt.fill",.quick)
                         tile("Campaign","square.stack.3d.up",.stages)
@@ -182,8 +194,15 @@ struct Dashboard: View {
         List {
             if mode == .practice {
                 Text("Practice against any standard model. No story, rewards or campaign changes.").foregroundStyle(.secondary)
-            } else if s.progress.pendingReveal {
-                Button("Resume shutdown") { s.campaign() }
+            } else {
+                Text("Defeat ten rivals, then beat ANOMALY in round eleven to make him shut down.")
+                if s.progress.needsWager || s.progress.pendingReveal {
+                    Button(campaignLabel) { s.campaign() }
+                }
+                if s.progress.cleared > 0 {
+                    Button("Play from round 1") { s.campaign(fromBeginning: true) }
+                        .accessibilityHint("Replay the wager and face PULSE. Keep your unlocks.")
+                }
             }
             ForEach(mode == .practice ? Model.standard : s.progress.roster) { m in
                 let open = s.progress.permits(m, mode:mode)
@@ -210,6 +229,9 @@ struct Dashboard: View {
                 Portrait(model:m,still:quiet).frame(height:194).frame(maxWidth:.infinity)
                     .background(Color(white:0.055),in:RoundedRectangle(cornerRadius:20)).clipped()
                 Text(info.generation).font(.title2.bold())
+                if mode == .story && m == .pulse && s.progress.cleared == 0 {
+                    Text("Beat all ten machines, then ANOMALY himself. He has agreed to shut down if you win.")
+                }
                 Text(info.arena.uppercased()).font(.caption.bold().monospaced()).tracking(2)
                 if m.id <= s.progress.cleared { Text(info.history).foregroundStyle(.secondary) }
                 VStack(spacing:6) {
@@ -226,7 +248,7 @@ struct Dashboard: View {
             }.padding(20)
         }
         .safeAreaInset(edge:.bottom) {
-            launch(mode == .story ? "Challenge " + m.name : "Practice · " + m.name,m) { s.challenge(m,mode) }
+            launch(challengeLabel(m, mode), m) { s.challenge(m,mode) }
                 .padding(.horizontal,20).padding(.vertical,8).background(.bar)
         }
         .navigationTitle("Model " + m.number + "   /   " + m.name)
@@ -258,7 +280,7 @@ struct Dashboard: View {
                     Button("Replay · " + SceneID.victory(m).chapter) { s.watch(m == .anomaly ? .ending : .victory(m)) }
                 }
             }
-            if s.progress.revealed { Button("Replay · Shutdown 99%") { s.watch(.reveal) } }
+            if s.progress.revealed { Button("Replay · " + SceneID.reveal.chapter) { s.watch(.reveal) } }
         }.navigationTitle("AI Archive")
     }
 

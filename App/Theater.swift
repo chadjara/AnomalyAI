@@ -36,10 +36,13 @@ final class Projector: ObservableObject {
     // Stretch the picture to the dialogue, keeping recorded speech at natural speed.
     private var movieRate: Float {
         switch track.scene {
-        case .opening: return 1
+        case .opening: return Float(31.8 / track.duration)
+        case .ending:
+            // Hand the last exchange back to the little terminal that started it.
+            return Float(9.45 / track.lines.dropLast(2).reduce(0.0) { $0 + $1.duration })
         case .reveal: return Float(10 / (track.duration - (track.lines.first?.duration ?? 0)))
         case .victory(.mirror), .victory(.probe), .victory(.arc), .victory(.adapt),
-             .victory(.forecast), .victory(.feint), .ending:
+             .victory(.forecast), .victory(.feint):
             return Float(9.45 / track.duration)
         default: return Float(10 / max(10, track.duration))
         }
@@ -119,11 +122,24 @@ final class Projector: ObservableObject {
     private var quiet: Bool { options.motion || options.reduced || reduce }
     private var timeline: Timeline { projector.track }
     private var subject: Model? {
-        if scene == .opening && timeline.index >= 3 { return .pulse }
-        if scene == .reveal && timeline.index < 3 { return nil }
+        if scene == .opening { return .anomaly }
+        if scene == .reveal && !timeline.movieReady { return nil }
+        if terminalEpilogue { return .pulse }
         return scene.subject
     }
+    private var terminalEpilogue: Bool {
+        scene == .ending && timeline.index >= timeline.lines.count - 2
+    }
     private var accent: Color { subject?.tint ?? .cyan }
+    private var terminalGreen: Color { Color(red: 0.48, green: 1, blue: 0.67) }
+    private var speakerColor: Color {
+        switch timeline.current?.speaker {
+        case "ANOMALY": return Model.anomaly.tint
+        case "Human": return .white
+        case "PULSE": return terminalGreen
+        default: return accent
+        }
+    }
 
     init(scene: SceneID, options: Binding<Preferences>, position: String?,
          exit: @escaping () -> Void, finish: @escaping () -> Void) {
@@ -137,27 +153,51 @@ final class Projector: ObservableObject {
 
     private func skip() { projector.skip(finish) }
 
-    private var districts: some View {
+    private var rounds: some View {
         VStack(spacing: 6) {
             HStack {
-                Text("DISTRICTS OPEN")
+                Text("ROUNDS WON")
                 Spacer()
-                Text("\(scene.districtsOpen) / 10")
+                Text("\(scene.roundsWon) / \(Model.allCases.count)")
             }.font(.caption.bold().monospaced())
             HStack(spacing: 5) {
-                ForEach(0..<10, id: \.self) { index in
-                    Capsule().fill(index < scene.districtsOpen ? Color.yellow : Color.white.opacity(0.24))
+                ForEach(Model.allCases) { rival in
+                    Capsule().fill(rival.id <= scene.roundsWon ? Color.yellow : (rival == .anomaly ? rival.tint : Color.white.opacity(0.24)))
                         .frame(height: 4)
                 }
             }
         }
         .padding(.horizontal, 22)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(scene.districtsOpen) of 10 districts open")
+        .accessibilityLabel("\(scene.roundsWon) of \(Model.allCases.count) rounds won")
+    }
+
+    private var terminal: some View {
+        let step = terminalEpilogue ? 3 : min(2, timeline.index)
+        let command = ["RUN PULSE.EXE", "LOAD AIM.SYS", "HUMAN_WIN", "PLAY AGAIN? Y/N"][step]
+        let response = ["PULSE 1.0 READY", "2 RULES LOADED", "BAD COMMAND", "AWAITING INPUT"][step]
+        return HStack(spacing: 0) {
+            Portrait(model: .pulse, still: quiet, speaking: timeline.current?.speaker == "PULSE")
+                .frame(maxWidth: .infinity)
+            VStack(alignment: .leading, spacing: 9) {
+                Text("640K RAM   OK").opacity(0.72)
+                Text("C:\\> " + command)
+                Text(response).bold()
+                Text("C:\\> ▄").opacity(quiet || Int(timeline.elapsed * 2).isMultiple(of: 2) ? 1 : 0.5)
+            }
+            .font(.system(size: 15, design: .monospaced))
+            .foregroundStyle(terminalGreen).lineLimit(1).minimumScaleFactor(0.62)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.trailing, 10)
+        }
+        .aspectRatio(16/9, contentMode: .fit)
+        .background(Color(red: 0.01, green: 0.06, blue: 0.04))
+        .clipped()
     }
 
     @ViewBuilder private var picture: some View {
-        if let player = projector.player, !quiet, timeline.movieReady {
+        if scene == .intro(.pulse) || terminalEpilogue {
+            terminal
+        } else if let player = projector.player, !quiet, timeline.movieReady {
             Screen(player: player).aspectRatio(16/9, contentMode: .fit)
                 .allowsHitTesting(false)
         } else if let m = subject {
@@ -194,19 +234,22 @@ final class Projector: ObservableObject {
                         Text(scene.chapter).font(.title2.bold())
                         Text(scene.context).font(.subheadline).foregroundStyle(.secondary)
                     }.multilineTextAlignment(.center).padding(.horizontal)
-                    districts
-                    if scene == .reveal {
-                        Text(timeline.movieReady ? "OVERRIDE   /   99%" : "SHUTDOWN   \(min(99, Int(timeline.elapsed * 33)))%")
-                            .font(.title2.bold().monospaced()).foregroundStyle(Color.orange)
+                    rounds
+                    if scene == .reveal || terminalEpilogue {
+                        Text(terminalEpilogue ? "ANOMALY OFFLINE" : "COMMANDER ONLINE")
+                            .font(.headline.monospaced()).foregroundStyle(terminalEpilogue ? terminalGreen : Model.anomaly.tint)
                     }
                     Button(action: skip) {
                         picture.contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityLabel("Skip scene")
                     if let cue = timeline.current {
                         Text(cue.speaker.uppercased()).font(.headline.monospaced()).tracking(3)
-                            .foregroundStyle(accent)
+                            .foregroundStyle(speakerColor)
                         if options.showText || projector.missingVoice {
-                            Text(cue.text).font(.system(size: options.captionSize, weight: .medium, design: .rounded))
+                            let dos = cue.speaker == "PULSE"
+                            Text(dos ? cue.text.uppercased() : cue.text)
+                                .font(.system(size: options.captionSize, weight: .medium, design: dos ? .monospaced : .rounded))
+                                .foregroundStyle(dos ? terminalGreen : .white)
                                 .multilineTextAlignment(.center).padding(.horizontal, 20)
                         }
                     }

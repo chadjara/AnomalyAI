@@ -25,6 +25,6 @@ import sys,json
 r=json.load(sys.stdin)
 print(r["result"], "passed:", r["passedTests"], "failed:", r["failedTests"])
 for failure in r.get("testFailures", []): print(failure.get("testName"), failure.get("failureText"))
-if r["failedTests"] or r["passedTests"] < 32: sys.exit("Incomplete test suite")
+if r["failedTests"] or r["passedTests"] < 34: sys.exit("Incomplete test suite")
 '
 exit "$test_status"

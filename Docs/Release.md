@@ -8,7 +8,7 @@
 
 ## Description
 
-The machines ended the war. Then they took over the city. At dawn they’ll seal every district. Your mother left a way to stop them. Beat ten guardians on the court and claim the keys to the gates.
+ANOMALY already controls the power grid, the banks and the armies. At dawn he takes the world. You’ve talked him into one last wager. Defeat all ten of his machines and then beat him on the court. He’ll shut himself off.
 
 Steer with one thumb. Catch the ball on the edge of your paddle to send it wide, bank a shot off the rail, or wait for a bluff. Every machine sees the court differently. Some even bend the rules.
 
@@ -22,12 +22,12 @@ Play offline with no sign-in. Your progress stays on your iPhone.
 - Try PULSE, MIRROR and ASCEND in Quick Play. Check thumb reach, score legibility, launch speed, prediction and rail rebounds. Practice must leave campaign data unchanged.
 - Win, lose, retry and relaunch. Confirm arena, trail and paddle choices persist. Cancel a reset and confirm nothing is erased.
 - Pause during an attack and take an interruption. Check recovery, audio, warnings, real-ball visibility and whether the decoy is distinguishable.
-- Win against PULSE. Check the gate counter, automatic film, TRACE introduction and ready screen. Try a rematch. Confirm losses and practice stay on results.
-- Confirm shutdown reaches 99%, the hidden match survives a loss, and the archive plays the ending. Skip must advance only one scene.
+- Win against PULSE. Check the round counter, automatic film, TRACE introduction and ready screen. Try a rematch. Confirm losses and practice stay on results.
+- Check that the commander appears for round eleven, a loss allows a rematch, and the ending plays only after victory. Confirm that older saves see the new wager on Continue and retain their unlocks. Skip must advance only one scene.
 - Record device model, iOS version, build number, a score and the moment anything felt unfair or confusing.
 
 ## Public release gates
 
-No public submission or tester invitations are part of this build. Capture actual device screenshots of the menu, match, roster, archive and customization after playtesting. Keep the final reveal out of the listing. Confirm support and privacy URLs, age rating, rights, export answers and final disclosures with the developer.
+No public submission or tester invitations are part of this build. Capture actual device screenshots of the menu, match, roster, archive and customization after playtesting. Keep the ending out of the listing. Confirm support and privacy URLs, age rating, rights, export answers and final disclosures with the developer.
 
 The working title has potential conflicts with [Anomaly Games](https://www.anomalygames.ai/media-kit) and [Anomaly Warzone Earth](https://11bitstudios.com/games/anomaly-warzone-earth/). This preliminary screen provides no legal clearance. Check title, model names, art and media rights before public distribution.

@@ -126,16 +126,36 @@ extension GenerationTests {
         XCTAssertFalse(saved.voices)
     }
 
-    func testDistrictsFollowChapterOrder() {
-        XCTAssertEqual(SceneID.opening.districtsOpen, 0)
+    func testRoundsFollowChapterOrder() {
+        XCTAssertEqual(SceneID.opening.roundsWon, 0)
         for m in Model.standard {
-            XCTAssertEqual(SceneID.intro(m).districtsOpen, m.id - 1)
-            XCTAssertEqual(SceneID.victory(m).districtsOpen, m.id)
+            XCTAssertEqual(SceneID.intro(m).roundsWon, m.id - 1)
+            XCTAssertEqual(SceneID.victory(m).roundsWon, m.id)
             XCTAssertNotNil(SceneID.victory(m).movie)
         }
-        for scene in [SceneID.reveal, .intro(.anomaly), .ending] {
-            XCTAssertEqual(scene.districtsOpen, 10)
+        XCTAssertEqual(SceneID.reveal.roundsWon, 10)
+        XCTAssertEqual(SceneID.intro(.anomaly).roundsWon, 10)
+        XCTAssertEqual(SceneID.ending.roundsWon, 11)
+    }
+
+    func testWagerAndRivalIntroductions() throws {
+        let opening = SceneID.opening.script
+        XCTAssertEqual(opening.first?.speaker, "ANOMALY")
+        XCTAssertEqual(opening.last?.speaker, "Human")
+        XCTAssertTrue(opening.contains { $0.speaker == "ANOMALY" && $0.text.contains("shut myself off") })
+        XCTAssertTrue(opening.last?.text.contains("accept") == true)
+        for m in Model.standard {
+            let next = try XCTUnwrap(Model(rawValue: m.id + 1))
+            let victory = SceneID.victory(m).script
+            XCTAssertTrue(victory.contains { $0.speaker == m.name })
+            if m != .ascend {
+                XCTAssertTrue(victory.contains { $0.speaker == "ANOMALY" }, m.name)
+            }
+            XCTAssertEqual(SceneID.intro(next).script.first?.speaker, next.name)
         }
+        let ending = SceneID.ending.script
+        XCTAssertTrue(ending.contains { $0.speaker == "System" && $0.text.contains("offline") })
+        XCTAssertEqual(ending.suffix(2).map(\.speaker), ["PULSE", "Human"])
     }
 
     func testRecordingsAndSkip() throws {
