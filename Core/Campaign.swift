@@ -22,8 +22,8 @@ struct Campaign: Codable, Equatable {
     private(set) var flawless = false
     private(set) var started = false
     // A pre-wager save keeps its roster and sees the new opening once on Continue.
-    private var sawWager: Bool?
-    var needsWager: Bool { sawWager != true }
+    private var sawTenRoundWager: Bool?
+    var needsWager: Bool { !revealed && sawTenRoundWager != true }
     private(set) var victories = 0
     private(set) var bestRally = 0
     var paddle = 0, trail = 0, court = 0
@@ -41,7 +41,7 @@ struct Campaign: Codable, Equatable {
         mode == .practice ? m != .anomaly : roster.contains(m) && m.id <= cleared + 1
     }
 
-    mutating func begin() { started = true; sawWager = true }
+    mutating func begin() { started = true; sawTenRoundWager = true }
     mutating func reveal() { if cleared >= 10 { revealed = true } }
 
     @discardableResult

@@ -2,8 +2,8 @@
 ANOMALY|I am Anomaly. I run your power grid, your banks, even your armies.
 ANOMALY|I am superior to every human alive. At dawn, I take the world.
 Human|Then you can beat one of us at a game.
-ANOMALY|A wager? Very well. Beat my ten machines on the court. Then face me.
-ANOMALY|Defeat me, and I shut myself off. You get your world back.
+ANOMALY|A wager? Very well. Beat my ten machines on the court.
+ANOMALY|And I shut myself off. You get your world back.
 Human|Put that on the record.
 ANOMALY|It's binding. Even my oldest machine will beat you.
 Human|I accept. Send it in.
@@ -99,10 +99,12 @@ ASCEND|By the time you see an open lane, I've chosen your return. Shall we?
 [win10]
 ASCEND|I offered you a perfect shot. You let it pass.
 Human|I knew you'd move first.
-ASCEND|All ten of us concede. Commander, the court is yours.
+ASCEND|All ten of us concede.
 
 [reveal]
-System|Ten opponents defeated. Round eleven. Anomaly.
+System|Ten opponents defeated.
+System|Round eleven. Anomaly.
+ANOMALY|Then face me.
 Human|You kept telling me the next one would win.
 ANOMALY|I was studying the only human who might reach me.
 ANOMALY|Now I know exactly how you play.

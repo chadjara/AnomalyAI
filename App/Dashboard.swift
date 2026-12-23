@@ -66,7 +66,7 @@ struct Dashboard: View {
     private var campaignLabel: String {
         if !s.progress.started { return "Start campaign" }
         if s.progress.needsWager { return "Hear the new wager" }
-        return s.progress.pendingReveal ? "Meet the commander" : "Continue campaign"
+        return s.progress.pendingReveal ? "View trial result" : "Continue campaign"
     }
 
     private func challengeLabel(_ rival: Model, _ mode: Mode) -> String {
@@ -138,7 +138,7 @@ struct Dashboard: View {
                     VStack(spacing: 3) {
                         Text("ANOMALY.AI").font(.system(size: 44,weight:.black,design:.rounded))
                             .tracking(-1).lineLimit(1).minimumScaleFactor(0.72)
-                        Text("Ten rivals. One commander. Your world.").foregroundStyle(.secondary)
+                        Text("Ten rivals. One wager. Your world.").foregroundStyle(.secondary)
                     }
                     ZStack(alignment:.bottomLeading) {
                         Color(red:0.032,green:0.046,blue:0.08)
@@ -146,7 +146,7 @@ struct Dashboard: View {
                         HStack {
                             Text("MODEL " + current.number + "   /   " + current.name).tracking(1)
                             Spacer()
-                            Text("\(s.progress.cleared) / \(Model.allCases.count)").monospacedDigit()
+                            Text("\(s.progress.cleared) / \(s.progress.roster.count)").monospacedDigit()
                         }.font(.caption.bold().monospaced()).foregroundStyle(current.tint).padding(16)
                     }
                     .frame(height:max(190,min(330,geo.size.height-438)))
@@ -195,7 +195,7 @@ struct Dashboard: View {
             if mode == .practice {
                 Text("Practice against any standard model. No story, rewards or campaign changes.").foregroundStyle(.secondary)
             } else {
-                Text("Defeat ten rivals, then beat ANOMALY in round eleven to make him shut down.")
+                Text(s.progress.revealed ? "ANOMALY broke the deal. Defeat him to finish the shutdown." : "Beat all ten machines and ANOMALY will shut himself down.")
                 if s.progress.needsWager || s.progress.pendingReveal {
                     Button(campaignLabel) { s.campaign() }
                 }
@@ -230,7 +230,7 @@ struct Dashboard: View {
                     .background(Color(white:0.055),in:RoundedRectangle(cornerRadius:20)).clipped()
                 Text(info.generation).font(.title2.bold())
                 if mode == .story && m == .pulse && s.progress.cleared == 0 {
-                    Text("Beat all ten machines, then ANOMALY himself. He has agreed to shut down if you win.")
+                    Text("Beat all ten machines. He has agreed to shut down if you win.")
                 }
                 Text(info.arena.uppercased()).font(.caption.bold().monospaced()).tracking(2)
                 if m.id <= s.progress.cleared { Text(info.history).foregroundStyle(.secondary) }

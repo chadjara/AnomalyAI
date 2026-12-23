@@ -76,7 +76,7 @@ extension SceneID {
             return ["Bad command", "The decoy", "Through the glass", "Reserved seating",
                     "The red paddle", "Sleight of hand", "A familiar voice", "One more try",
                     "The blind spot", "The captain concedes"][m.id - 1]
-        case .reveal: return "The commander steps in"
+        case .reveal: return "A broken promise"
         }
     }
     var movie: String? {
@@ -109,6 +109,12 @@ struct Timeline {
     private var boundary = 0.0
     var finished: Bool { index >= lines.count }
     var current: Cue? { finished ? nil : lines[index] }
+    var showingShutdown: Bool { scene == .reveal && index == 0 }
+    var visibleRivals: [Model] {
+        if scene == .ending || scene == .intro(.anomaly) || scene == .victory(.anomaly)
+            || (scene == .reveal && movieReady) { return Model.allCases }
+        return Model.standard
+    }
     var movieReady: Bool { scene != .reveal || index > 0 }
 
     init(_ scene: SceneID) {
@@ -180,11 +186,11 @@ extension SceneID {
             case .mirror: return "MIRROR has studied the tape of your first games."
             case .adapt: return "ADAPT learns from every rally."
             case .forecast: return "FORECAST has a plan for every shot it can imagine."
-            case .ascend: return "Beat the captain and ANOMALY must face you himself."
+            case .ascend: return "One win left. Beat ASCEND and ANOMALY must shut down."
             case .anomaly: return "Win round eleven and ANOMALY must shut himself off."
             }
         case .victory(let m): return "You defeated " + m.name + "."
-        case .reveal: return "All ten machines have fallen. One signature binds their commander."
+        case .reveal: return "ANOMALY stopped the shutdown at 99% and demands one more game."
         case .ending: return "You beat ANOMALY. Now he owes you the world."
         }
     }

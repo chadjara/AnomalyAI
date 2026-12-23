@@ -158,10 +158,10 @@ final class Projector: ObservableObject {
             HStack {
                 Text("ROUNDS WON")
                 Spacer()
-                Text("\(scene.roundsWon) / \(Model.allCases.count)")
+                Text("\(scene.roundsWon) / \(timeline.visibleRivals.count)")
             }.font(.caption.bold().monospaced())
             HStack(spacing: 5) {
-                ForEach(Model.allCases) { rival in
+                ForEach(timeline.visibleRivals) { rival in
                     Capsule().fill(rival.id <= scene.roundsWon ? Color.yellow : (rival == .anomaly ? rival.tint : Color.white.opacity(0.24)))
                         .frame(height: 4)
                 }
@@ -169,7 +169,7 @@ final class Projector: ObservableObject {
         }
         .padding(.horizontal, 22)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("\(scene.roundsWon) of \(Model.allCases.count) rounds won")
+        .accessibilityLabel("\(scene.roundsWon) of \(timeline.visibleRivals.count) rounds won")
     }
 
     private var terminal: some View {
@@ -195,7 +195,19 @@ final class Projector: ObservableObject {
     }
 
     @ViewBuilder private var picture: some View {
-        if scene == .intro(.pulse) || terminalEpilogue {
+        if timeline.showingShutdown {
+            let broken = timeline.elapsed >= 5
+            let percent = [0, 25, 50, 75, 95, 99][min(5, max(0, Int(max(0, timeline.elapsed - 1.17) / 0.53)))]
+            VStack(spacing: 12) {
+                Text(broken ? "TERMINATION INTERRUPTED" : "ANOMALY SHUTDOWN")
+                    .font(.headline.monospaced())
+                Text("\(percent)%").font(.system(size: 46, weight: .bold, design: .monospaced))
+                ProgressView(value: Double(percent), total: 100).tint(broken ? Color.red : terminalGreen)
+                Text(broken ? "ANOMALY  ›  NO. YOU BEAT THEM. NOT ME." : "HUMAN VICTORY")
+                    .font(.caption.bold().monospaced())
+            }.foregroundStyle(broken ? Color.red : terminalGreen)
+                .padding().frame(maxWidth: .infinity, minHeight: 190).background(Color.black)
+        } else if scene == .intro(.pulse) || terminalEpilogue {
             terminal
         } else if let player = projector.player, !quiet, timeline.movieReady {
             Screen(player: player).aspectRatio(16/9, contentMode: .fit)
@@ -218,7 +230,7 @@ final class Projector: ObservableObject {
                     }.accessibilityLabel("Exit story")
                     Text(position).font(.caption.monospacedDigit())
                 }
-                Text(scene.heading.uppercased()).font(.caption.monospaced().bold())
+                Text(timeline.showingShutdown ? "FINAL RESULT" : scene.heading.uppercased()).font(.caption.monospaced().bold())
                     .foregroundStyle(accent).lineLimit(2).minimumScaleFactor(0.7)
                 Spacer()
                 SoundSwitch(options: $options)
@@ -231,12 +243,12 @@ final class Projector: ObservableObject {
             ScrollView {
                 VStack(spacing: 16) {
                     VStack(spacing: 6) {
-                        Text(scene.chapter).font(.title2.bold())
-                        Text(scene.context).font(.subheadline).foregroundStyle(.secondary)
+                        Text(timeline.showingShutdown ? "Human Trial complete" : scene.chapter).font(.title2.bold())
+                        Text(timeline.showingShutdown ? "All ten machines defeated." : scene.context).font(.subheadline).foregroundStyle(.secondary)
                     }.multilineTextAlignment(.center).padding(.horizontal)
                     rounds
-                    if scene == .reveal || terminalEpilogue {
-                        Text(terminalEpilogue ? "ANOMALY OFFLINE" : "COMMANDER ONLINE")
+                    if (scene == .reveal && timeline.movieReady) || terminalEpilogue {
+                        Text(terminalEpilogue ? "100%  /  ANOMALY OFFLINE" : "UNAUTHORIZED ROUND  /  ANOMALY")
                             .font(.headline.monospaced()).foregroundStyle(terminalEpilogue ? terminalGreen : Model.anomaly.tint)
                     }
                     Button(action: skip) {

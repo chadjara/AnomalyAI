@@ -6,7 +6,7 @@ Start the campaign for the story or practice against all ten standard opponents 
 
 ## Story and sound
 
-ANOMALY runs the world’s networks and thinks no human could beat his oldest program. Defeat his ten rivals and face him in round eleven. He has promised to shut down if you win. Each campaign win rolls straight into a film and the next opponent’s introduction. Tap **Start match** when ready, or choose a rematch. Choose **AI Archive → Watch story so far** for continuous playback through unlocked scenes. Tap the rival above the court during a rally to get a personal reply. Tap the picture or **Skip** to advance one scene. The speaker button during a scene or on pause mutes all audio. **Settings → Audio → Character voices** switches just the voices. Dialogue stays captioned when muted. Quick Play goes right to the match.
+ANOMALY runs the world’s networks and thinks no human could beat his oldest program. Defeat his ten rivals and he promises to shut down. Each campaign win rolls straight into a film and the next opponent’s introduction. Tap **Start match** when ready, or choose a rematch. Choose **AI Archive → Watch story so far** for continuous playback through unlocked scenes. Tap the rival above the court during a rally to get a personal reply. Tap the picture or **Skip** to advance one scene. The speaker button during a scene or on pause mutes all audio. **Settings → Audio → Character voices** switches just the voices. Dialogue stays captioned when muted. Quick Play goes right to the match.
 
 ## Build and verify
 
