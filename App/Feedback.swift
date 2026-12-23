@@ -65,7 +65,7 @@ extension Feedback {
 
     func respond(_ mood: Mood, at time: Double, options: Preferences) {
         guard options.voiceLevel > 0, let clip = replies[mood],
-              mood == .tense || (time - lastReply > 4 && (lastMood != mood || time - lastReply > 12)) else { return }
+              mood == .tense || mood == .greeting || (time - lastReply > 4 && (lastMood != mood || time - lastReply > 12)) else { return }
         for reply in replies.values where reply.isPlaying { reply.stop() }
         lastReply = time
         lastMood = mood
@@ -76,7 +76,7 @@ extension Feedback {
 
     func select(_ model: Model) {
         replies.removeAll()
-        for mood: Mood in [.pleased, .surprised, .determined, .impressed, .tense] {
+        for mood: Mood in [.pleased, .surprised, .determined, .impressed, .tense, .greeting] {
             let key = "react-" + model.name.lowercased() + "-" + String(mood.rawValue)
             replies[mood] = Self.audio(key, ext: "m4a")
             replies[mood]?.prepareToPlay()

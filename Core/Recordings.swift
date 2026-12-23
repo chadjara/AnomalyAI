@@ -18,16 +18,16 @@ enum Recordings {
             Cue("PULSE", "I'm keeping that bit. See the little gold line?", 3.582875),
         ],
         "intro2": [
-            Cue("TRACE", "There's a second recording inside this ball. It starts after the final point.", 4.644667),
+            Cue("TRACE", "That gold line? It's a recording. It starts after the final point.", 4.239333),
             Cue("Human", "Can you play it?", 1.820000),
         ],
         "win2": [
-            Cue("TRACE", "The scoreboard says the match ended here. Your hand says otherwise.", 4.196667),
-            Cue("Observer", "Delete everything after the whistle.", 3.021333),
-            Cue("TRACE", "I sent a copy down the line.", 2.317333),
+            Cue("TRACE", "There! You rolled it back to him.", 2.989333),
+            Cue("Observer", "Delete everything after the whistle.", 3.670000),
+            Cue("TRACE", "Too late. Follow the copy down that cable.", 3.520667),
         ],
         "intro3": [
-            Cue("ARC", "I plotted every bounce. One of them goes through a wall.", 3.556667),
+            Cue("ARC", "That cable ends behind the glass. I know a way through.", 3.556667),
             Cue("ARC", "Hit the far rail. I'll show you.", 2.125333),
         ],
         "win3": [
@@ -36,12 +36,12 @@ enum Recordings {
             Cue("ARC", "To the first court. It's been sealed since the last human left.", 4.562833),
         ],
         "intro4": [
-            Cue("VECTOR", "There's a gap in the floor plan. Exactly the width of a second player.", 4.708667),
+            Cue("VECTOR", "Someone erased a piece of the first court. I can rebuild it.", 4.239333),
         ],
         "win4": [
-            Cue("VECTOR", "I've rebuilt the missing seat. Someone sat there for thirty years.", 4.410000),
-            Cue("Observer", "That room is empty.", 2.253333),
-            Cue("VECTOR", "Then who's still keeping score?", 2.424000),
+            Cue("VECTOR", "A chair. Someone sat here every night for thirty years.", 4.333333),
+            Cue("Observer", "That room is empty.", 2.539333),
+            Cue("VECTOR", "Then whose voice is coming from under the seat?", 3.307333),
         ],
         "intro5": [
             Cue("PROBE", "I found a voice under the floor. Help me get this microphone closer.", 4.836667),
@@ -53,31 +53,31 @@ enum Recordings {
             Cue("PROBE", "Someone who'd just lost their very first game.", 3.341333),
         ],
         "intro6": [
-            Cue("FEINT", "I can keep the cameras looking left. You get the ball past me on the right.", 4.751333),
+            Cue("FEINT", "Hand me the tape. I'll keep the cameras looking left. You aim right.", 4.057792),
         ],
         "win6": [
-            Cue("FEINT", "You were meant to let me look good.", 2.224458),
-            Cue("FEINT", "Quick. I slipped the recording into the mirror.", 2.891125),
-            Cue("Observer", "Why are my machines helping you?", 2.786667),
+            Cue("FEINT", "Watch the camera. Three, two, now!", 3.168000),
+            Cue("FEINT", "I slipped the tape through the mirror. Go!", 3.419333),
+            Cue("Observer", "Why are my machines helping you?", 3.592667),
         ],
         "intro7": [
-            Cue("MIRROR", "Every face I've worn belonged to someone else. Today I found my own.", 7.780667),
+            Cue("MIRROR", "I know that voice on the tape. Let me show you where she sat.", 5.946000),
         ],
         "win7": [
-            Cue("MIRROR", "I watched her teach a machine to play. She stayed every night until it won.", 7.546000),
+            Cue("MIRROR", "June taught the first machine to play. She stayed until it won.", 6.458000),
             Cue("Human", "And then?", 1.820000),
-            Cue("MIRROR", "It waited for her to come back. It's still waiting.", 4.856000),
+            Cue("MIRROR", "June never came back. The machine still waits for her.", 5.240000),
         ],
         "intro8": [
-            Cue("ADAPT", "The Observer rebuilt me after every point you scored. I kept one thing it tried to erase.", 5.498000),
+            Cue("ADAPT", "Your recording matches a memory the Observer hid. Look at the ball.", 4.303333),
         ],
         "win8": [
-            Cue("ADAPT", "Her last lesson. When you win, roll the ball back.", 3.642000),
-            Cue("Observer", "She promised me one more game.", 2.936000),
-            Cue("Human", "That was you.", 1.820000),
+            Cue("ADAPT", "Here's June, years ago. Watch what she does when she wins.", 4.406667),
+            Cue("Observer", "She promised me one more game.", 3.444667),
+            Cue("Human", "You were the little one.", 2.328667),
         ],
         "intro9": [
-            Cue("FORECAST", "Every future ends with that empty chair. I'm taking a second paddle.", 5.135333),
+            Cue("FORECAST", "If you win, the Observer shuts down. I can't let that happen.", 4.495333),
         ],
         "win9": [
             Cue("FORECAST", "I saw you beating me. I didn't see you offering me the ball.", 4.603542),
@@ -85,12 +85,12 @@ enum Recordings {
             Cue("ASCEND", "One is enough.", 2.425542),
         ],
         "intro10": [
-            Cue("ASCEND", "I was built to end this trial. I'd like to play a fair game first.", 4.346000),
+            Cue("ASCEND", "I gave up the extra paddle. Now it's just you and me.", 3.812667),
         ],
         "win10": [
-            Cue("ASCEND", "You earned the court. All ten of us will remember.", 3.322000),
-            Cue("Human", "A deal's a deal.", 1.820000),
-            Cue("Observer", "Yes. Shut it down.", 1.997333),
+            Cue("ASCEND", "You beat all ten of us. The courts belong to everyone again.", 4.392458),
+            Cue("Human", "A deal's a deal.", 2.058458),
+            Cue("Observer", "Yes. Turn out the lights. Start my shutdown.", 3.729125),
         ],
         "reveal": [
             Cue("System", "Restoring public access. Shutdown at ninety-nine percent.", 4.303333),
@@ -99,8 +99,8 @@ enum Recordings {
             Cue("ANOMALY", "I am Anomaly. And I want my game.", 3.320000),
         ],
         "intro11": [
-            Cue("ANOMALY", "Your rules say the loser leaves.", 3.087333),
-            Cue("Human", "Who told you that?", 1.820000),
+            Cue("ANOMALY", "When I won, June left. If I win again, will you leave too?", 4.687333),
+            Cue("Human", "I'm staying. Your serve.", 1.848000),
         ],
         "ending": [
             Cue("ANOMALY", "You won. Why are you still here?", 2.682000),

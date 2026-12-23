@@ -32,8 +32,7 @@ final class Arena: SKScene {
     private var selected = Model.pulse
     private var skin = Campaign()
     private let feedback = Feedback()
-    private let robot = SKSpriteNode(imageNamed: "pulse-normal")
-    private var faces = ["normal","happy","blink","oops"].map { SKTexture(imageNamed: "pulse-" + $0) }
+    private let robot = Rival()
     private let human = SKSpriteNode(imageNamed: "human")
     private let pulse = SKSpriteNode(imageNamed: "pulse")
     private let ball = SKSpriteNode(imageNamed: "orb")
@@ -44,7 +43,6 @@ final class Arena: SKScene {
     private var previousTime: TimeInterval?
     private var lastTrail = 0.0
     private var reaction = Reaction()
-    private let expression = Expression()
     private var returnedAt = -1.0
     private var activeTouch: UITouch?
     private var origin = 0.0, anchor = 0.5
@@ -83,7 +81,7 @@ final class Arena: SKScene {
         robot.position = CGPoint(x: 195, y: 625)
         robot.zPosition = 1
         addChild(robot)
-        expression.attach(to: robot, in: self)
+        robot.speak(in: self)
         for node in shadows + lamps + trail + [human, pulse, ball] {
             addChild(node)
             node.zPosition = 2
@@ -103,7 +101,7 @@ final class Arena: SKScene {
 
     func configure(_ model: Model, skin: Campaign) {
         selected = model
-        expression.configure(model)
+        robot.cast(model)
         reaction = Reaction()
         returnedAt = -1
         self.skin = skin
@@ -111,10 +109,6 @@ final class Arena: SKScene {
         ball.colorBlendFactor = skin.ballColor == .white ? 0 : 1
         let stage = skin.court == 0 ? model.id : skin.court
         room.texture = SKTexture(imageNamed: stage == 1 ? "court" : "court\(stage).jpg")
-        faces = model == .pulse ? ["normal","happy","blink","oops"].map { SKTexture(imageNamed: "pulse-" + $0) }
-                                 : [SKTexture(imageNamed: model.asset)]
-        halo.color = model.ink
-        halo.colorBlendFactor = 0.92
         for (node, id) in [(human,skin.paddle),(pulse,model.id)] {
             node.color = Model(rawValue: id)?.ink ?? .white
             node.colorBlendFactor = id > 0 ? 0.44 : 0
@@ -220,36 +214,16 @@ final class Arena: SKScene {
     private func drawMatch() {
         let now = match.elapsed
         let mood = reaction.active(at: now)
-        let blink = !minimal && now.truncatingRemainder(dividingBy: 3.7) > 3.55
-        let recoil = minimal ? 0 : max(0, 1 - (now - returnedAt) * 4)
-        let face = mood.map { $0.isBright ? 1 : 3 } ?? (recoil > 0 ? 1 : blink ? 2 : 0)
-        robot.texture = faces.count == 1 ? faces[0] : faces[face]
-        let order = Double(selected.id)
-        let h = min(126, (selected == .pulse ? 120 : 103 + order * 2) * min(1, aspect))
-        let w = selected == .pulse ? h * 180 / 132 : h
-        let bob = minimal ? 0 : sin(now * (1.2 + order * 0.21))
-        let age = now - reaction.started
-        let strength = minimal || mood == nil ? 0 : max(0, 1 - age / reaction.duration)
-        let gaze = match.ball.x * 2 - 1
-        var lift = 0.0, tilt = 0.0
-        switch mood {
-        case .pleased, .triumphant: lift = 13 * abs(sin(age * 9)); tilt = 0.16
-        case .surprised: lift = -8; tilt = sin(age * 22) * 0.22
-        case .determined, .beaten: lift = -10; tilt = -0.12
-        case .impressed: lift = 6; tilt = -0.23
-        case .tense: tilt = sin(age * 15) * 0.09
-        case nil: break
-        }
-        let kick = recoil * 4 + strength * (mood == .surprised ? -6 : 5)
-        robot.size = CGSize(width: (w + kick) / max(0.8, aspect), height: h + kick)
-        robot.position.x = minimal ? 195 : 195 + (match.opponent - 0.5) * (selected == .mirror ? 62 : 25)
-        robot.position.y = 625 + (order < 3 ? 2 : 4) * bob + lift * strength
-        robot.zRotation = minimal ? 0 : (selected == .arc ? bob * 0.28 : -gaze * 0.06) + tilt * strength
-        robot.color = face == 3 ? .darkGray : selected.ink
-        robot.colorBlendFactor = selected == .pulse ? 0 : face == 3 ? 0.35 : face == 1 ? 0.22 : 0
-        halo.alpha = 0.25 + bob * 0.1 + strength * 0.36
-        expression.display(selected, reaction: reaction, at: now, robot: robot,
-                           gaze: gaze, minimal: minimal, warning: match.effect != nil)
+        let pose = Performance(selected, at: now, ball: match.ball.x * 2 - 1,
+                               human: match.human * 2 - 1, opponent: match.opponent * 2 - 1,
+                               mood: mood, age: now - reaction.started, duration: reaction.duration,
+                               sinceHit: now - returnedAt, rally: match.rally, still: minimal)
+        robot.xScale = min(1, 1 / max(0.8, aspect))
+        robot.yScale = min(1, aspect)
+        robot.position.x = 195 + pose.x
+        robot.perform(pose, at: now, mood: mood, still: minimal,
+                      reaction: reaction, warning: match.effect != nil)
+        halo.alpha = 0.29 + pose.energy * 0.38
         room.color = .black
         room.colorBlendFactor = options.contrast ? 0.34 : 0.08
         backup.isHidden = match.backup == nil
@@ -310,6 +284,14 @@ final class Arena: SKScene {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        if !match.paused, match.phase == .live || match.phase == .serving,
+           match.effect == nil, touches.contains(where: { touch in
+               let point = touch.location(in: self)
+               return abs(point.x - robot.position.x) < 100 && abs(point.y - robot.position.y) < 60
+           }), reaction.greet(at: match.elapsed) {
+            feedback.respond(.greeting, at: match.elapsed, options: options)
+            drawMatch()
+        }
         guard activeTouch == nil, !match.paused, match.score.winner == nil, match.phase != .ready,
               let touch = touches.first(where: { $0.location(in: self).y <= Court.project(0, Court.depth / 2).y }) else { return }
         activeTouch = touch

@@ -49,7 +49,8 @@ extension ArenaTests {
             s.arena.stop()
         }
         for i in 1...5 { XCTAssertNotNil(Feedback.audio("score\(i)",ext:"m4a")) }
-        for clip in ["opening","victory","reveal","returning","keepsake","memory","tape"] {
+        for clip in ["opening","victory","reveal","returning","keepsake","memory","tape",
+                     "copy","seat","switcheroo","lesson","honor","promise"] {
             XCTAssertNotNil(Bundle.main.url(forResource:clip,withExtension:"mp4"))
         }
         s.challenge(.anomaly,.practice)
@@ -81,7 +82,7 @@ extension ArenaTests {
             XCTAssertEqual(voice.duration, cues.reduce(0) { $0 + $1.duration }, accuracy: 0.12, key)
         }
         for model in Model.allCases {
-            for id in 0...4 {
+            for id in [0,1,2,3,4,7] {
                 let key = "react-" + model.name.lowercased() + "-" + String(id)
                 XCTAssertNotNil(Feedback.audio(key, ext: "m4a"), key)
             }
@@ -141,6 +142,34 @@ extension ArenaTests {
         restored.challenge(.pulse, .practice)
         XCTAssertEqual(ball.colorBlendFactor, 0)
         restored.leave(.home)
+    }
+
+    @MainActor
+    func testReelSkipsAndExitKeepProgress() throws {
+        let name = UUID().uuidString
+        let store = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { store.removePersistentDomain(forName: name) }
+        let s = Session(store: store)
+        var score = Score()
+        for _ in 0..<5 { score.award(.human) }
+        s.progress.record(.pulse, mode: .story, score: score, longest: 2)
+        let before = s.progress
+        s.page = .archive
+        s.watchStory()
+        XCTAssertEqual(s.film, .opening)
+        s.finishFilm()
+        XCTAssertEqual(s.film, .intro(.pulse))
+        s.stopStory()
+        XCTAssertNil(s.film)
+        s.watchStory()
+        for expected in before.storySoFar {
+            XCTAssertEqual(s.film, expected)
+            s.finishFilm()
+        }
+        XCTAssertNil(s.film)
+        XCTAssertNil(s.reelPosition)
+        XCTAssertEqual(s.progress, before)
+        XCTAssertEqual(s.page, .archive)
     }
 }
 #endif

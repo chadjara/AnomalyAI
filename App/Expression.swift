@@ -9,9 +9,12 @@ import SpriteKit
     private var lights: [SKSpriteNode] = []
     private var previous: Mood?
 
-    func attach(to robot: SKSpriteNode, in scene: SKScene) {
+    func attach(to robot: SKSpriteNode) {
         robot.addChild(eyes)
         eyes.zPosition = 0.1
+    }
+
+    func attachBubble(in scene: SKScene) {
         scene.addChild(bubble)
         bubble.fillColor = UIColor(white: 0.03, alpha: 0.95)
         bubble.zPosition = 7
@@ -53,9 +56,8 @@ import SpriteKit
         }
     }
 
-    func display(_ model: Model, reaction: Reaction, at now: Double,
-                 robot: SKSpriteNode, gaze: Double, minimal: Bool, warning: Bool) {
-        let mood = reaction.active(at: now)
+    func display(_ model: Model, reaction: Reaction?, mood: Mood?, at now: Double,
+                 robot: SKSpriteNode, gaze: Double, minimal: Bool, blink: Bool, warning: Bool) {
         if previous != mood {
             previous = mood
             if let mood {
@@ -64,14 +66,15 @@ import SpriteKit
                 words.xScale = min(1, 116 / max(1, words.frame.width))
             }
         }
-        bubble.isHidden = mood == nil || warning
-        let age = now - reaction.started
-        bubble.alpha = minimal ? 1 : min(1, max(0, (reaction.duration - age) * 5))
+        if let reaction {
+            bubble.isHidden = mood == nil || warning
+            let age = now - reaction.started
+            bubble.alpha = minimal ? 1 : min(1, max(0, (reaction.duration - age) * 5))
+        }
         let scale = robot.size.width / 180
         eyes.xScale = scale
         eyes.yScale = robot.size.height / 180
         eyes.position.x = minimal ? 0 : gaze * 3 * scale
-        let blink = !minimal && now.truncatingRemainder(dividingBy: 3.7) > 3.55
         for light in lights {
             let narrow = mood == .determined || mood == .tense
             light.yScale = blink ? 0.09 : narrow ? 0.32 : mood == .surprised ? 1.6 : 1

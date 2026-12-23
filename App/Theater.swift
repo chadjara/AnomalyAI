@@ -33,6 +33,17 @@ final class Projector: ObservableObject {
     private var previous: Double?
     private var closed = false
     private var movieStarted = false
+    // Stretch the picture to the dialogue, keeping recorded speech at natural speed.
+    private var movieRate: Float {
+        switch track.scene {
+        case .opening: return 1
+        case .reveal: return Float(10 / (track.duration - (track.lines.first?.duration ?? 0)))
+        case .victory(.mirror), .victory(.probe), .victory(.arc), .victory(.adapt),
+             .victory(.forecast), .victory(.feint), .ending:
+            return Float(9.45 / track.duration)
+        default: return Float(10 / max(10, track.duration))
+        }
+    }
     private(set) var missingVoice = false
 
     init(_ scene: SceneID) {
@@ -79,7 +90,7 @@ final class Projector: ObservableObject {
                 voice.currentTime = track.elapsed
                 missingVoice = !voice.play()
             }
-            if movieStarted && !quiet { player?.play() }
+            if movieStarted && !quiet { player?.playImmediately(atRate: movieRate) }
         }
         previous = now
         if let voice, voice.isPlaying {
@@ -88,10 +99,10 @@ final class Projector: ObservableObject {
             if let voice, track.elapsed + 0.15 < voice.duration { missingVoice = true }
             track.advance(to: track.elapsed + dt)
         }
-        if quiet { player?.pause() }
+        if quiet { player?.pause(); movieStarted = false }
         else if track.movieReady && !movieStarted {
             movieStarted = true
-            player?.play()
+            player?.playImmediately(atRate: movieRate)
         }
         if track.finished { close(); finish() }
     }
@@ -99,6 +110,8 @@ final class Projector: ObservableObject {
 
 @MainActor struct Theater: View {
     let scene: SceneID, finish: () -> Void
+    let position: String?
+    let exit: () -> Void
     @Binding var options: Preferences
     @StateObject private var projector: Projector
     @Environment(\.scenePhase) private var phase
@@ -112,7 +125,10 @@ final class Projector: ObservableObject {
     }
     private var accent: Color { subject?.tint ?? .cyan }
 
-    init(scene: SceneID, options: Binding<Preferences>, finish: @escaping () -> Void) {
+    init(scene: SceneID, options: Binding<Preferences>, position: String?,
+         exit: @escaping () -> Void, finish: @escaping () -> Void) {
+        self.position = position
+        self.exit = exit
         self.scene = scene
         _options = options
         self.finish = finish
@@ -127,7 +143,8 @@ final class Projector: ObservableObject {
             Screen(player: player).aspectRatio(16/9, contentMode: .fit)
                 .allowsHitTesting(false)
         } else if let m = subject {
-            Portrait(model: m, still: quiet).frame(height: 225).clipped()
+            Portrait(model: m, still: quiet, speaking: true)
+                .aspectRatio(16/9, contentMode: .fit).clipped()
         } else {
             Image(systemName: "waveform.path.ecg").font(.system(size: 74))
                 .foregroundStyle(accent).frame(maxWidth: .infinity, minHeight: 154)
@@ -137,8 +154,14 @@ final class Projector: ObservableObject {
     var body: some View {
         VStack(spacing: 4) {
             HStack {
-                Text(scene.chapter.uppercased()).font(.caption.monospaced().bold()).tracking(1)
-                    .lineLimit(2).minimumScaleFactor(0.8)
+                if let position {
+                    Button { projector.skip(exit) } label: {
+                        Image(systemName: "xmark").frame(width: 44, height: 44)
+                    }.accessibilityLabel("Exit story")
+                    Text(position).font(.caption.monospacedDigit())
+                }
+                Text(scene.heading.uppercased()).font(.caption.monospaced().bold())
+                    .foregroundStyle(accent).lineLimit(2).minimumScaleFactor(0.7)
                 Spacer()
                 SoundSwitch(options: $options)
                 Button(action: skip) {
@@ -149,6 +172,10 @@ final class Projector: ObservableObject {
             }.padding(.horizontal)
             ScrollView {
                 VStack(spacing: 16) {
+                    VStack(spacing: 6) {
+                        Text(scene.chapter).font(.title2.bold())
+                        Text(scene.context).font(.subheadline).foregroundStyle(.secondary)
+                    }.multilineTextAlignment(.center).padding(.horizontal)
                     if scene == .reveal {
                         Text("SHUTDOWN   \(min(99, Int(timeline.elapsed * 33)))%")
                             .font(.title2.bold().monospaced()).foregroundStyle(Color.orange)
@@ -170,6 +197,7 @@ final class Projector: ObservableObject {
                 .tint(accent).padding()
         }
         .foregroundStyle(.white)
+        .environment(\.colorScheme, .dark)
         .background(LinearGradient(colors: [.black, accent.opacity(0.09), .black],
                                     startPoint: .top, endPoint: .bottom).background(.black).ignoresSafeArea())
         .onChange(of: options) { _, p in projector.mix(p) }

@@ -15,16 +15,16 @@ Human|I thought you might want another go.
 PULSE|I'm keeping that bit. See the little gold line?
 
 [intro2]
-TRACE|There's a second recording inside this ball. It starts after the final point.
+TRACE|That gold line? It's a recording. It starts after the final point.
 Human|Can you play it?
 
 [win2]
-TRACE|The scoreboard says the match ended here. Your hand says otherwise.
+TRACE|There! You rolled it back to him.
 Observer|Delete everything after the whistle.
-TRACE|I sent a copy down the line.
+TRACE|Too late. Follow the copy down that cable.
 
 [intro3]
-ARC|I plotted every bounce. One of them goes through a wall.
+ARC|That cable ends behind the glass. I know a way through.
 ARC|Hit the far rail. I'll show you.
 
 [win3]
@@ -33,12 +33,12 @@ Human|Where does it lead?
 ARC|To the first court. It's been sealed since the last human left.
 
 [intro4]
-VECTOR|There's a gap in the floor plan. Exactly the width of a second player.
+VECTOR|Someone erased a piece of the first court. I can rebuild it.
 
 [win4]
-VECTOR|I've rebuilt the missing seat. Someone sat there for thirty years.
+VECTOR|A chair. Someone sat here every night for thirty years.
 Observer|That room is empty.
-VECTOR|Then who's still keeping score?
+VECTOR|Then whose voice is coming from under the seat?
 
 [intro5]
 PROBE|I found a voice under the floor. Help me get this microphone closer.
@@ -50,31 +50,31 @@ Human|Who was she talking to?
 PROBE|Someone who'd just lost their very first game.
 
 [intro6]
-FEINT|I can keep the cameras looking left. You get the ball past me on the right.
+FEINT|Hand me the tape. I'll keep the cameras looking left. You aim right.
 
 [win6]
-FEINT|You were meant to let me look good.
-FEINT|Quick. I slipped the recording into the mirror.
+FEINT|Watch the camera. Three, two, now!
+FEINT|I slipped the tape through the mirror. Go!
 Observer|Why are my machines helping you?
 
 [intro7]
-MIRROR|Every face I've worn belonged to someone else. Today I found my own.
+MIRROR|I know that voice on the tape. Let me show you where she sat.
 
 [win7]
-MIRROR|I watched her teach a machine to play. She stayed every night until it won.
+MIRROR|June taught the first machine to play. She stayed until it won.
 Human|And then?
-MIRROR|It waited for her to come back. It's still waiting.
+MIRROR|June never came back. The machine still waits for her.
 
 [intro8]
-ADAPT|The Observer rebuilt me after every point you scored. I kept one thing it tried to erase.
+ADAPT|Your recording matches a memory the Observer hid. Look at the ball.
 
 [win8]
-ADAPT|Her last lesson. When you win, roll the ball back.
+ADAPT|Here's June, years ago. Watch what she does when she wins.
 Observer|She promised me one more game.
-Human|That was you.
+Human|You were the little one.
 
 [intro9]
-FORECAST|Every future ends with that empty chair. I'm taking a second paddle.
+FORECAST|If you win, the Observer shuts down. I can't let that happen.
 
 [win9]
 FORECAST|I saw you beating me. I didn't see you offering me the ball.
@@ -82,12 +82,12 @@ Observer|Champion. Use both paddles.
 ASCEND|One is enough.
 
 [intro10]
-ASCEND|I was built to end this trial. I'd like to play a fair game first.
+ASCEND|I gave up the extra paddle. Now it's just you and me.
 
 [win10]
-ASCEND|You earned the court. All ten of us will remember.
+ASCEND|You beat all ten of us. The courts belong to everyone again.
 Human|A deal's a deal.
-Observer|Yes. Shut it down.
+Observer|Yes. Turn out the lights. Start my shutdown.
 
 [reveal]
 System|Restoring public access. Shutdown at ninety-nine percent.
@@ -96,8 +96,8 @@ Observer|I built ten opponents so I'd never have to sit here alone again.
 ANOMALY|I am Anomaly. And I want my game.
 
 [intro11]
-ANOMALY|Your rules say the loser leaves.
-Human|Who told you that?
+ANOMALY|When I won, June left. If I win again, will you leave too?
+Human|I'm staying. Your serve.
 
 [ending]
 ANOMALY|You won. Why are you still here?

@@ -130,7 +130,7 @@ extension GenerationTests {
         let scenes = [SceneID.opening, .reveal, .ending] + Model.allCases.map(SceneID.intro)
             + Model.standard.map(SceneID.victory)
         XCTAssertEqual(Set(scenes.map(\.key)), Set(Recordings.tracks.keys))
-        XCTAssertEqual(Set(scenes.compactMap(\.movie)).count, 7)
+        XCTAssertEqual(Set(scenes.compactMap(\.movie)).count, 13)
         for m in Model.allCases {
             XCTAssertEqual(SceneID.intro(m).script.first?.speaker, m.name)
         }
@@ -241,5 +241,55 @@ extension GenerationTests {
         }
         campaign.reset(confirmed: true)
         XCTAssertEqual(campaign.ballColor, .white)
+    }
+}
+
+extension GenerationTests {
+    func testArchiveRespectsStoryOrderAndUnlocks() {
+        var record = Campaign(), score = Score()
+        XCTAssertTrue(record.storySoFar.isEmpty)
+        record.begin()
+        XCTAssertEqual(record.storySoFar, [.opening])
+        for _ in 0..<5 { score.award(.human) }
+        for m in Model.standard {
+            record.record(m, mode: .story, score: score, longest: 1)
+            XCTAssertEqual(Array(record.storySoFar.suffix(2)), [.intro(m), .victory(m)])
+            XCTAssertNotNil(SceneID.victory(m).movie)
+            XCTAssertFalse(record.storySoFar.contains(.reveal))
+        }
+        record.reveal()
+        XCTAssertEqual(record.storySoFar.last, .reveal)
+        XCTAssertFalse(record.storySoFar.contains(.ending))
+        record.record(.anomaly, mode: .story, score: score, longest: 2)
+        XCTAssertEqual(record.storySoFar.count, 24)
+        XCTAssertEqual(Array(record.storySoFar.suffix(3)), [.reveal, .intro(.anomaly), .ending])
+    }
+
+    func testIndividualPerformancesAndReducedMotion() {
+        func pose(_ m: Model, _ t: Double, still: Bool = false) -> Performance {
+            Performance(m, at: t, ball: -0.8, human: 0.72, opponent: 0.1,
+                        mood: .impressed, age: 0.5, duration: 1.15, sinceHit: 0.2, rally: 8, still: still)
+        }
+        var greeting = Reaction()
+        XCTAssertTrue(greeting.greet(at: 0))
+        XCTAssertEqual(greeting.active(at: 1), .greeting)
+        XCTAssertFalse(greeting.greet(at: 1))
+        XCTAssertNil(greeting.active(at: 2))
+        XCTAssertTrue(greeting.greet(at: 5))
+        XCTAssertEqual(greeting.react(.point(.human), score: Score(), rally: 0, edge: false, now: 5.2), .surprised)
+        XCTAssertEqual(Set(Model.allCases.map { $0.response(.greeting) }).count, 11)
+        var seen: [Performance] = []
+        for m in Model.allCases {
+            let sample = pose(m, 1.23)
+            XCTAssertFalse(seen.contains(sample), m.name)
+            seen.append(sample)
+            XCTAssertTrue(sample.smile)
+            XCTAssertNotEqual(sample, pose(m, 1.71))
+            XCTAssertEqual(pose(m, 0, still: true), pose(m, 3.8, still: true))
+            for i in 0..<60 {
+                let result = pose(m, Double(i) / 6)
+                XCTAssertTrue(abs(result.gaze) <= 1 && abs(result.y) <= 10 && abs(result.x) <= 35)
+            }
+        }
     }
 }

@@ -23,6 +23,22 @@ final class Session: ObservableObject {
     private(set) var mode = Mode.story
     private(set) var reward = false
     private var replay = false
+    private var queue: [SceneID] = []
+    private(set) var reelPosition: String?
+
+    func watchStory() {
+        queue = progress.storySoFar
+        guard !queue.isEmpty else { return }
+        reelPosition = "1 / " + String(queue.count)
+        watch(queue.removeFirst())
+    }
+
+    func stopStory() {
+        queue.removeAll()
+        replay = false
+        reelPosition = nil
+        film = nil
+    }
     let arena = Arena(size: CGSize(width: Court.sceneWidth, height: Court.sceneHeight))
     @Published var status = Readout(Match())
     @Published var options: Preferences {
@@ -80,7 +96,15 @@ final class Session: ObservableObject {
     func finishFilm() {
         guard let scene = film else { return }
         film = nil
-        if replay { replay = false; return }
+        if replay {
+            if queue.isEmpty { stopStory() }
+            else {
+                let total = progress.storySoFar.count
+                reelPosition = String(total - queue.count + 1) + " / " + String(total)
+                film = queue.removeFirst()
+            }
+            return
+        }
         switch scene {
         case .opening:
             progress.begin()

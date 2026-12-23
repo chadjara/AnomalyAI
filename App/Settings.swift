@@ -101,7 +101,7 @@ struct Settings: View {
             Section("Play") {
                 Toggle("Haptics",isOn:$session.options.haptics)
                 slider("Paddle sensitivity",$session.options.sensitivity,0.8...1.8,0.1)
-                Text("Drag anywhere below midfield. Slide through impact or catch the ball near an edge to steer. Try Quick Play to practice without changing campaign progress.")
+                Text("Drag anywhere below midfield. Slide through impact or catch the ball near an edge to steer. Tap your opponent above the court to say hello. Try Quick Play to practice without changing campaign progress.")
                 Text(Score.rules)
             }
             Section("Accessibility") {

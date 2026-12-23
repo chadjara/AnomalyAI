@@ -6,7 +6,7 @@ Start the campaign for the story or practice against all ten standard opponents 
 
 ## Story and sound
 
-A ball rolls back after the final point. Follow the gold seam through seven films and the unlocked recordings in **AI Archive**. Tap the picture or **Skip** to advance one scene. The speaker button during a scene or on pause mutes all audio. **Settings → Audio → Character voices** switches just the voices. Dialogue stays captioned when muted. Quick Play goes right to the match.
+A ball rolls back after the final point. Follow the gold seam through thirteen films. Choose **AI Archive → Watch story so far** for continuous playback through unlocked scenes. Tap the rival above the court during a rally to get a personal reply. Tap the picture or **Skip** to advance one scene. The speaker button during a scene or on pause mutes all audio. **Settings → Audio → Character voices** switches just the voices. Dialogue stays captioned when muted. Quick Play goes right to the match.
 
 ## Build and verify
 

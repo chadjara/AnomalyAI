@@ -29,6 +29,7 @@ extension Model {
 struct Portrait: View {
     let model: Model
     var still: Bool
+    var speaking = false
     @State private var moving = false
 
     var body: some View {
@@ -41,9 +42,11 @@ struct Portrait: View {
                     .scaleEffect(0.84 + Double(i) * 0.2)
                     .rotationEffect(.degrees(moving && !still ? (i == 1 ? -24 : 28) : 0))
             }
-            Image(model.asset).resizable().scaledToFit().padding(.vertical,18)
-                .shadow(color:.black.opacity(0.55),radius:12,y:8)
-                .offset(y: moving && !still ? -4 : 3)
+            if still {
+                Image(model.asset).resizable().scaledToFit().padding(.vertical,18)
+            } else {
+                AnimatedRival(model: model, speaking: speaking).id(model.id)
+            }
         }
         .accessibilityHidden(true)
         .onAppear {
@@ -66,7 +69,8 @@ struct Dashboard: View {
     var body: some View {
         Group {
             if let film = s.film {
-                Theater(scene: film, options: $s.options, finish: s.finishFilm)
+                Theater(scene: film, options: $s.options, position: s.reelPosition,
+                        exit: s.stopStory, finish: s.finishFilm)
                     .id(String(describing: film))
             } else if s.page == .match {
                 MatchView(session:s)
@@ -239,7 +243,13 @@ struct Dashboard: View {
     private var archive: some View {
         List {
             if !s.progress.started { Text("Begin the campaign to recover the first recording.") }
-            else { Button("Replay · The last light") { s.watch(.opening) } }
+            else {
+                Button(action: s.watchStory) {
+                    Label("Watch story so far", systemImage: "play.rectangle.fill")
+                        .font(.headline).frame(minHeight: 44)
+                }
+                Button("Replay · The last light") { s.watch(.opening) }
+            }
             ForEach(s.progress.roster.filter { $0.id <= s.progress.cleared }) { m in
                 Section(m.number + "  /  " + m.name) {
                     Text(m.profile.history)

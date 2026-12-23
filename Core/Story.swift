@@ -86,6 +86,12 @@ extension SceneID {
         case .victory(.arc): return "victory"
         case .victory(.probe): return "tape"
         case .victory(.mirror): return "memory"
+        case .victory(.trace): return "copy"
+        case .victory(.vector): return "seat"
+        case .victory(.feint): return "switcheroo"
+        case .victory(.adapt): return "lesson"
+        case .victory(.forecast): return "honor"
+        case .victory(.ascend): return "promise"
         case .reveal: return "reveal"
         case .victory(.anomaly), .ending: return "returning"
         default: return nil
@@ -120,6 +126,56 @@ struct Timeline {
         while !finished && elapsed >= boundary {
             index += 1
             if let current { boundary += current.duration }
+        }
+    }
+}
+
+extension Campaign {
+    // Archive playback mirrors earned scenes, including the hidden match only
+    // after its reveal. Playing or skipping a chapter cannot grant progress.
+    var storySoFar: [SceneID] {
+        guard started else { return [] }
+        var reel: [SceneID] = [.opening]
+        for model in Model.standard where model.id <= cleared {
+            reel += [.intro(model), .victory(model)]
+        }
+        if revealed { reel.append(.reveal) }
+        if cleared == Model.anomaly.id { reel += [.intro(.anomaly), .ending] }
+        return reel
+    }
+}
+
+extension SceneID {
+    var heading: String {
+        switch self {
+        case .opening: return "The human trial"
+        case .intro(let m), .victory(let m): return m.number + "   /   " + m.name
+        case .reveal: return "The Observer"
+        case .ending: return "Epilogue"
+        }
+    }
+
+    // Brief orientation after a break between matches. The next clue is
+    // revealed by the scene itself.
+    var context: String {
+        switch self {
+        case .opening: return "Only one court is still lit."
+        case .intro(let m), .victory(let m):
+            switch m {
+            case .pulse: return "Defeat ten machines to reopen the courts."
+            case .trace: return "PULSE hid a memory in the ball."
+            case .arc: return "The copy escaped down a cable."
+            case .vector: return "Behind the glass lies the first court."
+            case .probe: return "A voice came from beneath the chair."
+            case .feint: return "Get the tape past the Observer."
+            case .mirror: return "The mirror holds a recording from the first court."
+            case .adapt: return "Years earlier, June taught a machine to play."
+            case .forecast: return "June’s first opponent was the Observer."
+            case .ascend: return "One fair match stands between you and the courts."
+            case .anomaly: return "The Observer wants one last game."
+            }
+        case .reveal: return "All ten opponents have conceded."
+        case .ending: return "The match is over. The ball is yours."
         }
     }
 }
