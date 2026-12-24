@@ -41,9 +41,12 @@ final class Projector: ObservableObject {
             // Hand the last exchange back to the little terminal that started it.
             return Float(9.45 / track.lines.dropLast(2).reduce(0.0) { $0 + $1.duration })
         case .reveal: return Float(10 / (track.duration - (track.lines.first?.duration ?? 0)))
-        case .victory(.mirror), .victory(.probe), .victory(.arc), .victory(.adapt),
+        // Match the video stream length, excluding audio padding.
+        case .victory(.arc):
+            return Float((28.0 / 3.0) / track.duration)
+        case .victory(.mirror), .victory(.probe), .victory(.adapt),
              .victory(.forecast), .victory(.feint):
-            return Float(9.45 / track.duration)
+            return Float(9.5 / track.duration)
         default: return Float(10 / max(10, track.duration))
         }
     }
@@ -252,7 +255,20 @@ final class Projector: ObservableObject {
                             .font(.headline.monospaced()).foregroundStyle(terminalEpilogue ? terminalGreen : Model.anomaly.tint)
                     }
                     Button(action: skip) {
-                        picture.contentShape(Rectangle())
+                        picture
+                            .overlay(alignment: .bottomLeading) {
+                                if case .victory(let rival) = scene, rival != .anomaly {
+                                    Text("ROUND \(rival.number) / \(Model.standard.count)  ·  \(rival.name)")
+                                        .font(.caption.bold().monospaced())
+                                        .lineLimit(1).minimumScaleFactor(0.65)
+                                        .foregroundStyle(.white)
+                                        .padding(.horizontal, 10).padding(.vertical, 6)
+                                        .background(.black.opacity(0.8), in: Capsule())
+                                        .padding(8)
+                                        .accessibilityHidden(true)
+                                }
+                            }
+                            .contentShape(Rectangle())
                     }.buttonStyle(.plain).accessibilityLabel("Skip scene")
                     if let cue = timeline.current {
                         Text(cue.speaker.uppercased()).font(.headline.monospaced()).tracking(3)
