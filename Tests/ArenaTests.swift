@@ -179,6 +179,37 @@ extension ArenaTests {
         } }
     }
 
+    @MainActor
+    func testSnapshots() async throws {
+        let saved = """
+        {"cleared":3,"revealed":false,"flawless":true,"started":true,"victories":4,
+         "bestRally":12,"paddle":0,"trail":3,"court":2,"ballShade":"coral"}
+        """
+        for (style, label) in [(UIUserInterfaceStyle.light, "light"), (.dark, "dark")] {
+            let name = UUID().uuidString
+            let store = try XCTUnwrap(UserDefaults(suiteName: name))
+            defer { store.removePersistentDomain(forName: name) }
+            store.set(Data(saved.utf8), forKey: "campaign.v1")
+            let s = Session(store: store)
+            let scene = try XCTUnwrap(UIApplication.shared.connectedScenes.first as? UIWindowScene)
+            let window = UIWindow(windowScene: scene)
+            window.overrideUserInterfaceStyle = style
+            window.rootViewController = UIHostingController(rootView: NavigationStack {
+                Workshop(s: s).navigationBarTitleDisplayMode(.inline)
+            }.tint(style == .light ? .indigo : .cyan))
+            window.makeKeyAndVisible()
+            try await Task.sleep(nanoseconds: 2_000_000_000)
+            let format = UIGraphicsImageRendererFormat()
+            format.scale = 1.5
+            let shot = UIGraphicsImageRenderer(bounds: window.bounds, format: format).image { _ in
+                _ = window.drawHierarchy(in: window.bounds, afterScreenUpdates: true)
+            }
+            let data = try XCTUnwrap(shot.jpegData(compressionQuality: 0.85))
+            try data.write(to: URL(fileURLWithPath: "/tmp/anomaly-\(label).jpg"))
+            window.isHidden = true
+        }
+    }
+
     private func result(against m: Model, trackBall: Bool = true) -> Readout {
         var match = Match(seed: 18, model: m)
         match.start()

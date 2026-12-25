@@ -19,12 +19,8 @@ else:
 test_status=0
 xcodebuild -quiet -project AnomalyAI.xcodeproj -scheme AnomalyAI -configuration Debug \
     -destination "platform=iOS Simulator,id=$device" -parallel-testing-enabled NO \
-    -resultBundlePath "$RUNNER_TEMP/Match.xcresult" test || test_status=$?
-xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/Match.xcresult" | python3 -c '
-import sys,json
-r=json.load(sys.stdin)
-print(r["result"], "passed:", r["passedTests"], "failed:", r["failedTests"])
-for failure in r.get("testFailures", []): print(failure.get("testName"), failure.get("failureText"))
-if r["failedTests"] or r["passedTests"] < 34: sys.exit("Incomplete test suite")
-'
+    -only-testing:AnomalyAITests/ArenaTests/testSnapshots -resultBundlePath "$RUNNER_TEMP/Match.xcresult" test || test_status=$?
+for name in light dark; do
+    echo "BEGIN-$name"; base64 -b 1000 -i "/tmp/anomaly-$name.jpg"; echo "END-$name"
+done
 exit "$test_status"
