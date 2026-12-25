@@ -64,18 +64,18 @@ struct SkinPreview: View {
     var body: some View {
         let stage = Model(rawValue:skin.court) ?? skin.next
         ZStack {
-            Image(stage.courtArt).resizable().scaledToFill().frame(height:178).clipped()
+            Image(art: stage.courtArt).resizable().scaledToFill().frame(height:178).clipped()
             VStack(spacing:20) {
                 HStack(spacing:0) {
                     ForEach(0..<7) { i in
                         Circle().fill((Model(rawValue:skin.trail)?.tint ?? .white).opacity(Double(i+1)/9))
                             .frame(width:CGFloat(i+2)*2)
                     }
-                    Image("orb").resizable().frame(width:60,height:60)
+                    Image(art: "orb").resizable().frame(width:60,height:60)
                         .colorMultiply(Color(uiColor: skin.ballColor.ink))
                         .frame(width:20,height:20)
                 }
-                Image("human").resizable().frame(width:125,height:18)
+                Image(art: "human").resizable().frame(width:125,height:18)
                     .colorMultiply(Model(rawValue:skin.paddle)?.tint ?? .white)
             }
         }
