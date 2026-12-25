@@ -1,6 +1,7 @@
 #if canImport(SpriteKit) && os(iOS)
 import XCTest
 import SpriteKit
+import SwiftUI
 import AVFoundation
 @testable import AnomalyAI
 
@@ -142,6 +143,40 @@ extension ArenaTests {
         restored.challenge(.pulse, .practice)
         XCTAssertEqual(ball.colorBlendFactor, 0)
         restored.leave(.home)
+    }
+
+    @MainActor
+    func testCustomizationPreviewDrawsArtAndBallColor() throws {
+        let width = 390, height = 178
+        var skin = Campaign()
+        for scheme in [ColorScheme.light, .dark] { for shade in BallColor.allCases {
+            skin.ballColor = shade
+            let renderer = ImageRenderer(content: SkinPreview(skin: skin)
+                .frame(width: CGFloat(width), height: CGFloat(height))
+                .environment(\.colorScheme, scheme))
+            renderer.scale = 1
+            let image = try XCTUnwrap(renderer.cgImage)
+            let space = try XCTUnwrap(CGColorSpace(name: CGColorSpace.sRGB))
+            var bytes = [UInt8](repeating: 0, count: width * height * 4)
+            try bytes.withUnsafeMutableBytes { buffer in
+                let context = try XCTUnwrap(CGContext(
+                    data: buffer.baseAddress, width: width, height: height, bitsPerComponent: 8,
+                    bytesPerRow: width * 4, space: space,
+                    bitmapInfo: CGImageAlphaInfo.premultipliedLast.rawValue))
+                context.draw(image, in: CGRect(x: 0, y: 0, width: width, height: height))
+            }
+            func pixel(_ x: Int, _ y: Int) -> [CGFloat] {
+                (0..<4).map { CGFloat(bytes[(y * width + x) * 4 + $0]) / 255 }
+            }
+            // The arena fills the card, so a clear corner means its art is missing.
+            XCTAssertEqual(pixel(10, 10)[3], 1, accuracy: 0.01, "arena art, \(shade), \(scheme)")
+            // The ball's white center sits 35 points right of the middle, 70 down.
+            var r: CGFloat = 0, g: CGFloat = 0, b: CGFloat = 0, a: CGFloat = 0
+            XCTAssertTrue(shade.ink.getRed(&r, green: &g, blue: &b, alpha: &a))
+            for (shown, wanted) in zip(pixel(230, 70), [r, g, b, a]) {
+                XCTAssertEqual(shown, wanted, accuracy: 0.04, "ball, \(shade), \(scheme)")
+            }
+        } }
     }
 
     private func result(against m: Model, trackBall: Bool = true) -> Readout {

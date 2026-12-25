@@ -26,6 +26,12 @@ extension Model {
     var courtArt: String { id == 1 ? "court" : "court\(id).jpg" }
 }
 
+extension Image {
+    // Game art ships as loose bundle files. Image(_:) only searches the asset
+    // catalog and draws nothing for them, while UIImage(named:) finds both.
+    init(art name: String) { self.init(uiImage: UIImage(named: name) ?? UIImage()) }
+}
+
 struct Portrait: View {
     let model: Model
     var still: Bool
@@ -43,7 +49,7 @@ struct Portrait: View {
                     .rotationEffect(.degrees(moving && !still ? (i == 1 ? -24 : 28) : 0))
             }
             if still {
-                Image(model.asset).resizable().scaledToFit().padding(.vertical,18)
+                Image(art: model.asset).resizable().scaledToFit().padding(.vertical,18)
             } else {
                 AnimatedRival(model: model, speaking: speaking).id(model.id)
             }
@@ -208,7 +214,7 @@ struct Dashboard: View {
                 let open = s.progress.permits(m, mode:mode)
                 Button { s.page = .profile(m,mode) } label: {
                     HStack(spacing:14) {
-                        Image(m.asset).resizable().scaledToFit().frame(width:54,height:54)
+                        Image(art: m.asset).resizable().scaledToFit().frame(width:54,height:54)
                         VStack(alignment:.leading,spacing:3) {
                             Text(m.number + "  " + m.name).font(.headline.monospaced())
                             Text(m.profile.arena).font(.caption).foregroundStyle(.secondary)
