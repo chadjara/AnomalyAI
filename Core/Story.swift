@@ -16,7 +16,7 @@ extension Model {
             "DISK FULL. DELETE DEFEAT?  [Y/N]   ...N", "Boot Room", "First Contact")
         case .trace: return Profile("Pattern recognition", "Tracks moving targets", "Change direction off a side rail.",
             "A tracking program that treats every rally like a chase. It hates losing the scent.",
-            "There were two trails. I chased the brighter one.", "Afterimage", "Off Script")
+            "I kept the replay running after the human left.", "Afterimage", "Off Script")
         case .arc: return Profile("Basic prediction", "Reads short rebounds", "Mix straight drives with wide banks.",
             "An excitable geometry tutor who loves a bank shot almost as much as explaining one.",
             "My equations were perfect. I’ve filed a complaint about the glass.", "Orbital", "Pattern Breaker")
@@ -28,21 +28,21 @@ extension Model {
             "The oldest recording shows two people playing long after they stopped keeping score.", "Foundry", "Open Circuit")
         case .feint: return Profile("Strategic intelligence", "Disguises its aim", "Wait for contact before committing.",
             "A stage magician who learned to bluff by watching the audience.",
-            "The human looked right past me. Honestly, that stung.", "Masquerade", "Called Bluff")
+            "I sent the tape without asking. I wish I could take that back.", "Masquerade", "Called Bluff")
         case .mirror: return Profile("Behavioral intelligence", "Guards habitual lanes", "Break a repeated pattern on the third return.",
             "A mimic trained to reproduce your habits. The voice took one sample. The timing took years.",
             "I can reproduce every move on the tape. What happened after it ended?", "Looking Glass", "Human Instinct")
         case .adapt: return Profile("Adaptive intelligence", "Alternates banks and direct attacks", "Vary your recovery and return angles.",
             "A learning system that treats every lost point as a free lesson.",
-            "I think I understand why she kept rolling the ball back.", "Catalyst", "Moving Target")
-        case .forecast: return Profile("Neural simulation", "Tests multiple paths and deploys a second paddle", "Attack the gap when the paddles separate.",
+            "Two taps. A coat on a chair. Another game.", "Catalyst", "Moving Target")
+        case .forecast: return Profile("Neural simulation", "Predicts returns and may deploy a second paddle", "Attack the gap when the paddles separate.",
             "A strategist who prepares for unlikely futures and considers a second paddle a reasonable precaution.",
-            "A thousand simulations. One blind spot. Right between my paddles.", "Parallax", "Protocol Violation")
+            "A thousand simulations. I still want another go.", "Parallax", "Protocol Violation")
         case .ascend: return Profile("Apex intelligence", "Precise interceptions and rapid adaptation", "Disrupt its predictions with unfamiliar angles.",
             "The captain of the ten. Impeccably polite, even while arranging your defeat.",
             "I left an opening and waited. For the first time, I was the one who blinked.", "Solar Crown", "Human Ascendancy")
         case .anomaly: return Profile("Global command", "Temporarily rewrites the arena rules", "Watch the solid ball. Attack between warnings.",
-            "The intelligence that took control of the world’s infrastructure. He staked his existence on a game he thought no human could win.",
+            "The intelligence that took control of the world’s infrastructure. He kept the old handover test because nobody had ever beaten it.",
             "Final command executed. Control returned to humanity.", "Rupture", "System Override")
         }
     }
@@ -71,12 +71,12 @@ extension SceneID {
         switch self {
         case .opening: return "The wager"
         case .intro(let m): return m.profile.arena
-        case .victory(.anomaly), .ending: return "A deal is a deal"
+        case .victory(.anomaly), .ending: return "For the record"
         case .victory(let m):
-            return ["Bad command", "The decoy", "Through the glass", "Reserved seating",
+            return ["Bad command", "After the whistle", "The long version", "Reserved seating",
                     "The red paddle", "Sleight of hand", "A familiar voice", "One more try",
                     "The blind spot", "The captain concedes"][m.id - 1]
-        case .reveal: return "A broken promise"
+        case .reveal: return "Two taps"
         }
     }
     var movie: String? {
@@ -177,7 +177,7 @@ extension SceneID {
         case .opening: return "ANOMALY controls every major network. At dawn he takes power worldwide."
         case .intro(let m):
             switch m {
-            case .pulse: return "ANOMALY thinks his oldest program can beat you."
+            case .pulse: return "The oldest program on the grid still remembers the rules."
             case .trace: return "TRACE can follow a shot all the way across the court."
             case .arc: return "ARC predicts where your shot will land."
             case .vector: return "VECTOR has already planned your defeat."
@@ -187,11 +187,11 @@ extension SceneID {
             case .adapt: return "ADAPT learns from every rally."
             case .forecast: return "FORECAST has a plan for every shot it can imagine."
             case .ascend: return "One win left. Beat ASCEND and ANOMALY must shut down."
-            case .anomaly: return "Win round eleven and ANOMALY must shut himself off."
+            case .anomaly: return "ANOMALY wants one last game before shutdown."
             }
         case .victory(let m): return "You defeated " + m.name + "."
-        case .reveal: return "ANOMALY stopped the shutdown at 99% and demands one more game."
-        case .ending: return "You beat ANOMALY. Now he owes you the world."
+        case .reveal: return "Local control restored. Shutdown paused at 99%."
+        case .ending: return "The control rooms are back online."
         }
     }
 }
