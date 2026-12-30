@@ -29,6 +29,9 @@ struct SoundSwitch: View {
 final class Projector: ObservableObject {
     @Published private(set) var track: Timeline
     let player: AVPlayer?
+    private let knock = Feedback.audio("rail")
+    private var lastKnock = -1
+    private var repeatAt: Double?
     private let voice: AVAudioPlayer?
     private var previous: Double?
     private var closed = false
@@ -58,17 +61,20 @@ final class Projector: ObservableObject {
             player = AVPlayer(url: url)
             player?.actionAtItemEnd = .pause
         } else { player = nil }
-        voice = Feedback.audio("voice-" + scene.key, ext: "m4a")
+        // Story preview uses captions until matching recordings are available.
+        voice = nil
         missingVoice = voice?.prepareToPlay() != true
     }
 
     func mix(_ options: Preferences) {
+        knock?.volume = options.volume(options.effects) * 0.35
         voice?.volume = options.voiceLevel
         player?.volume = options.volume(options.effects) * 0.25
     }
 
     func suspend() {
         previous = nil
+        knock?.stop()
         voice?.pause()
         player?.pause()
     }
@@ -104,6 +110,18 @@ final class Projector: ObservableObject {
         } else {
             if let voice, track.elapsed + 0.15 < voice.duration { missingVoice = true }
             track.advance(to: track.elapsed + dt)
+        }
+        if track.current?.text == "[Two taps.]" {
+            if lastKnock != track.index {
+                lastKnock = track.index
+                repeatAt = track.elapsed + 0.38
+                knock?.currentTime = 0
+                knock?.play()
+            } else if let target = repeatAt, track.elapsed >= target {
+                repeatAt = nil
+                knock?.currentTime = 0
+                knock?.play()
+            }
         }
         if quiet { player?.pause(); movieStarted = false }
         else if track.movieReady && !movieStarted {
@@ -178,7 +196,7 @@ final class Projector: ObservableObject {
     private var terminal: some View {
         let step = terminalEpilogue ? 3 : min(2, timeline.index)
         let command = ["RUN PULSE.EXE", "LOAD AIM.SYS", "HUMAN_WIN", "PLAY AGAIN? Y/N"][step]
-        let response = ["PULSE 1.0 READY", "2 RULES LOADED", "BAD COMMAND", "AWAITING INPUT"][step]
+        let response = ["PULSE 1.0 READY", "2 RULES LOADED", "BAD COMMAND", timeline.current?.speaker == "Human" ? "INPUT RECEIVED" : "AWAITING INPUT"][step]
         return HStack(spacing: 0) {
             Portrait(model: .pulse, still: quiet, speaking: timeline.current?.speaker == "PULSE")
                 .frame(maxWidth: .infinity)
@@ -206,7 +224,7 @@ final class Projector: ObservableObject {
                     .font(.headline.monospaced())
                 Text("\(percent)%").font(.system(size: 46, weight: .bold, design: .monospaced))
                 ProgressView(value: Double(percent), total: 100).tint(broken ? Color.red : terminalGreen)
-                Text(broken ? "ANOMALY  ›  NO. YOU BEAT THEM. NOT ME." : "HUMAN VICTORY")
+                Text(broken ? "LOCAL CONTROL RESTORED  /  SHUTDOWN ON HOLD" : "HUMAN VICTORY")
                     .font(.caption.bold().monospaced())
             }.foregroundStyle(broken ? Color.red : terminalGreen)
                 .padding().frame(maxWidth: .infinity, minHeight: 190).background(Color.black)
@@ -251,7 +269,7 @@ final class Projector: ObservableObject {
                     }.multilineTextAlignment(.center).padding(.horizontal)
                     rounds
                     if (scene == .reveal && timeline.movieReady) || terminalEpilogue {
-                        Text(terminalEpilogue ? "100%  /  ANOMALY OFFLINE" : "UNAUTHORIZED ROUND  /  ANOMALY")
+                        Text(terminalEpilogue ? "100%  /  ANOMALY OFFLINE" : "ONE MORE GAME  /  ANOMALY")
                             .font(.headline.monospaced()).foregroundStyle(terminalEpilogue ? terminalGreen : Model.anomaly.tint)
                     }
                     Button(action: skip) {
